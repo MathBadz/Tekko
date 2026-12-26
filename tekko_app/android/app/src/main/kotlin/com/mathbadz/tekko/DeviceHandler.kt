@@ -86,6 +86,9 @@ class DeviceHandler(private val activity: Activity) {
     }
 
     fun conditions(): Map<String, Any?> {
+        val memory = ActivityManager.MemoryInfo()
+        (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+            .getMemoryInfo(memory)
         val battery = activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
@@ -96,6 +99,7 @@ class DeviceHandler(private val activity: Activity) {
             "isCharging" to ((battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0),
             "isLowPowerMode" to power.isPowerSaveMode,
             "storageFreeBytes" to StatFs(activity.filesDir.path).availableBytes,
+            "availableRamBytes" to memory.availMem,
             "batteryCelsius" to if (tenths == Int.MIN_VALUE) null else tenths / 10.0,
             "thermalLevel" to thermalLevel(),
             "thermalHeadroom" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

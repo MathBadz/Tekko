@@ -38,6 +38,8 @@ final class PlatformBridge {
       result(try device.info())
     case "device.conditions":
       result(device.conditions())
+    case "device.details":
+      result(device.details())
     case "device.keepAwake":
       UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
       result(nil)

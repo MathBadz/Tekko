@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/app.dart';
 import 'package:tekko_app/domain/models/hardware_test.dart';
+import 'package:tekko_app/domain/models/integrity.dart';
 import 'package:tekko_app/domain/models/test_result.dart';
 import 'package:tekko_app/ui/core/test_icons.dart';
 import 'package:tekko_app/ui/core/widgets.dart';
 import 'package:tekko_app/ui/features/screen_tests/touch_test_screen.dart';
 
+import '../support/fake_checks.dart';
 import '../support/fake_platform.dart';
 
 void main() {
@@ -39,7 +41,12 @@ void main() {
       ..devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      TekkoApp(platform: platform, latency: const FakeLatency()),
+      TekkoApp(
+        platform: platform,
+        latency: const FakeLatency(),
+        memoryCheck: const FakeMemoryCheck(),
+        storageCheck: const FakeStorageCheck(),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -105,16 +112,78 @@ void main() {
   ) async {
     await start(tester);
     await tester.tap(find.text('Start full check'));
-    for (var i = 1; i <= 11; i++) {
+    final total = HardwareTest.values.length;
+    for (var i = 1; i <= total; i++) {
       // Some screens animate forever, so settle by time instead.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Test $i of 11'), findsOneWidget);
+      expect(find.text('Test $i of $total'), findsOneWidget);
       await tester.tap(find.text('Skip').last);
     }
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('No faults so far, 11 not tested'), findsWidgets);
+    expect(find.text('No faults so far, $total not tested'), findsWidgets);
+  });
+
+  testWidgets('phone details are grouped in tabs and can be shared', (
+    tester,
+  ) async {
+    await start(tester);
+    await open(tester, 'Phone details');
+    expect(find.text('Mali-G715'), findsOneWidget);
+    expect(find.text('1 × Cortex-A55'), findsOneWidget);
+    await tester.tap(find.text('Battery'));
+    await tester.pumpAndSettle();
+    expect(find.text('4.12 V'), findsOneWidget);
+    await tester.tap(find.byTooltip('Share details'));
+    await tester.pumpAndSettle();
+    expect(platform.sharedText, contains('Voltage: 4.12 V'));
+    // Closing the page stops its refresh timer.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  for (final label in ['RAM', 'Storage']) {
+    testWidgets('the $label test can be run and passed', (tester) async {
+      await start(tester);
+      await open(tester, label);
+      await tester.ensureVisible(find.text('Start'));
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+      expect(find.text('No faults found'), findsOneWidget);
+      await tester.tap(find.text('Pass'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pass'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a RAM test that found faults cannot be passed', (tester) async {
+    await tester.pumpWidget(
+      TekkoApp(
+        platform: platform,
+        latency: const FakeLatency(),
+        memoryCheck: const FakeMemoryCheck(
+          result: IntegrityResult(
+            testedBytes: 1000000000,
+            wrongWords: 3,
+            took: Duration(seconds: 3),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await open(tester, 'RAM');
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.text('Data did not come back as written'), findsOneWidget);
+    final pass = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Pass'),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+    expect(pass.onPressed, isNull);
   });
 
   testWidgets('the report can be shared', (tester) async {
@@ -171,7 +240,14 @@ void main() {
       TekkoApp(platform: platform, latency: const FakeLatency()),
     );
     await tester.pumpAndSettle();
-    for (final label in ['Speakers', 'Bluetooth', 'Benchmark and heat test']) {
+    for (final label in [
+      'Phone details',
+      'Speakers',
+      'Bluetooth',
+      'RAM',
+      'Storage',
+      'Benchmark and heat test',
+    ]) {
       await open(tester, label);
       expect(tester.takeException(), isNull);
       await tester.pageBack();

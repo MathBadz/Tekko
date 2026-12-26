@@ -5,8 +5,10 @@ import 'package:flutter/widgets.dart';
 import '../../data/repositories/check_repository.dart';
 import '../../data/services/compute_benchmark.dart';
 import '../../data/services/latency_service.dart';
+import '../../data/services/memory_check.dart';
 import '../../data/services/platform_service.dart';
 import '../../data/services/storage_benchmark.dart';
+import '../../data/services/storage_check.dart';
 
 class AppScope extends InheritedWidget {
   const AppScope({
@@ -16,6 +18,8 @@ class AppScope extends InheritedWidget {
     this.latency = const LatencyService(),
     this.compute = const ComputeBenchmark(),
     this.storage = const StorageBenchmark(),
+    this.memoryCheck = const MemoryCheck(),
+    this.storageCheck = const StorageCheck(),
     required super.child,
   });
 
@@ -24,6 +28,8 @@ class AppScope extends InheritedWidget {
   final LatencyService latency;
   final ComputeBenchmark compute;
   final StorageBenchmark storage;
+  final MemoryCheck memoryCheck;
+  final StorageCheck storageCheck;
 
   static AppScope of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AppScope>()!;

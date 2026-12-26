@@ -1,6 +1,9 @@
 // Device facts, battery and thermal state, vibration, and sharing.
 import CoreHaptics
+import CoreMotion
+import Metal
 import UIKit
+import os
 
 final class DeviceHandler {
   private var haptics: CHHapticEngine?
@@ -66,6 +69,11 @@ final class DeviceHandler {
     if let free = try? home.resourceValues(forKeys: [key]).volumeAvailableCapacityForImportantUsage {
       values["storageFreeBytes"] = free
     }
+    // Zero means the system would not say.
+    let memory = os_proc_available_memory()
+    if memory > 0 {
+      values["availableRamBytes"] = Int64(memory)
+    }
     return values
   }
 
@@ -112,5 +120,61 @@ final class DeviceHandler {
     sheet.popoverPresentationController?.sourceRect = CGRect(
       x: root.view.bounds.midX, y: root.view.bounds.maxY - 80, width: 1, height: 1)
     root.present(sheet, animated: true)
+  }
+}
+
+/// Deeper facts for the phone details page. iOS gives no clock speeds, battery
+/// voltage, or screen density, so those are left out rather than guessed.
+extension DeviceHandler {
+  func details() -> [String: Any] {
+    let screen = UIScreen.main
+    var values: [String: Any] = [
+      "screenWidth": Int(screen.nativeBounds.width),
+      "screenHeight": Int(screen.nativeBounds.height),
+      "refreshRates": [Double(screen.maximumFramesPerSecond)],
+      "uptimeSeconds": Int(ProcessInfo.processInfo.systemUptime),
+      "sensors": Self.motionSensors(),
+    ]
+    if let graphics = MTLCreateSystemDefaultDevice() {
+      values["gpuName"] = graphics.name
+    }
+    if let cores = Self.systemNumber("hw.perflevel0.physicalcpu") {
+      values["performanceCores"] = cores
+    }
+    if let cores = Self.systemNumber("hw.perflevel1.physicalcpu") {
+      values["efficiencyCores"] = cores
+    }
+    if let kernel = Self.systemText("kern.osrelease") {
+      values["kernel"] = kernel
+    }
+    if let build = Self.systemText("kern.osversion") {
+      values["build"] = build
+    }
+    return values
+  }
+
+  private static func motionSensors() -> [[String: Any]] {
+    let motion = CMMotionManager()
+    let sensors = [
+      ("Accelerometer", motion.isAccelerometerAvailable),
+      ("Gyroscope", motion.isGyroAvailable),
+      ("Magnetometer", motion.isMagnetometerAvailable),
+      ("Barometer", CMAltimeter.isRelativeAltitudeAvailable()),
+    ]
+    return sensors.map { ["name": $0.0, "isPresent": $0.1] }
+  }
+
+  private static func systemNumber(_ name: String) -> Int? {
+    var value: Int32 = 0
+    var size = MemoryLayout<Int32>.size
+    return sysctlbyname(name, &value, &size, nil, 0) == 0 ? Int(value) : nil
+  }
+
+  private static func systemText(_ name: String) -> String? {
+    var size = 0
+    guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+    var buffer = [CChar](repeating: 0, count: size)
+    guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+    return String(cString: buffer)
   }
 }

@@ -11,6 +11,7 @@ import '../../core/test_icons.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
+import '../details/details_screen.dart';
 import '../report/history_screen.dart';
 import '../report/report_screen.dart';
 import 'test_navigator.dart';
@@ -66,6 +67,14 @@ class HomeScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                const SectionTitle('This phone'),
+                                _TestRow(
+                                  icon: Icons.info_rounded,
+                                  label: 'Phone details',
+                                  summary: 'Chip, memory, screen, battery',
+                                  onTap: () =>
+                                      _open(context, const DetailsScreen()),
+                                ),
                                 for (final group in TestGroup.values) ...[
                                   SectionTitle(group.label),
                                   for (final test in HardwareTest.inGroup(
@@ -84,8 +93,7 @@ class HomeScreen extends StatelessWidget {
                                 _TestRow(
                                   icon: Icons.bolt_rounded,
                                   label: 'Benchmark and heat test',
-                                  summary:
-                                      'Processor, memory, storage, drawing',
+                                  summary: 'Speed of chip, memory, and storage',
                                   value: score?.toString(),
                                   onTap: () =>
                                       _open(context, const BenchmarkScreen()),

@@ -18,6 +18,8 @@ extension HardwareTestIcon on HardwareTest {
     HardwareTest.vibration => Icons.vibration_rounded,
     HardwareTest.wifi => Icons.wifi_rounded,
     HardwareTest.bluetooth => Icons.bluetooth_rounded,
+    HardwareTest.ram => Icons.developer_board_rounded,
+    HardwareTest.storage => Icons.storage_rounded,
   };
 }
 

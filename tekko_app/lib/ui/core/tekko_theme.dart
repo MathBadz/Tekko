@@ -180,6 +180,14 @@ abstract final class TekkoTheme {
           borderSide: BorderSide(color: colors.link, width: 2),
         ),
       ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: colors.ink,
+        unselectedLabelColor: colors.inkMuted,
+        indicatorColor: colors.link,
+        dividerColor: colors.line,
+        labelStyle: text.titleSmall,
+        unselectedLabelStyle: text.titleSmall,
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.link,
         linearTrackColor: colors.line,

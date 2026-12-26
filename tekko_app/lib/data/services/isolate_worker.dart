@@ -23,6 +23,16 @@ class CancelToken {
     _callbacks.clear();
   }
 
+  /// Calls [callback] on cancel. Returns a function that stops listening.
+  void Function() onCancel(void Function() callback) {
+    if (_isCancelled) {
+      callback();
+    } else {
+      _callbacks.add(callback);
+    }
+    return () => _callbacks.remove(callback);
+  }
+
   void throwIfCancelled() {
     if (_isCancelled) throw const BenchmarkCancelled();
   }
@@ -99,4 +109,32 @@ Stream<Object?> runWorker(
     if (isFinished) spawned.kill(priority: Isolate.immediate);
   }, onError: (Object error) => finish(error));
   return output.stream;
+}
+
+/// Like [runWorker], for jobs that hold memory or an open file and so must not
+/// be killed. [entry] sends a port first; a message on it asks the job to stop.
+/// Cancel through [token], not by dropping the stream.
+Stream<Object?> runStoppableWorker(
+  void Function(SendPort results) entry,
+  CancelToken token,
+) async* {
+  SendPort? stop;
+  var stopWanted = false;
+  final forget = token.onCancel(() {
+    stopWanted = true;
+    stop?.send(null);
+  });
+  try {
+    await for (final message in runWorker(entry, CancelToken())) {
+      if (message is SendPort) {
+        stop = message;
+        if (stopWanted) message.send(null);
+      } else {
+        yield message;
+      }
+    }
+    token.throwIfCancelled();
+  } finally {
+    forget();
+  }
 }

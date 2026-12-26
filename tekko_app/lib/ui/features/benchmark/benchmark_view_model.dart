@@ -9,6 +9,7 @@ import '../../../data/services/compute_benchmark.dart';
 import '../../../data/services/isolate_worker.dart';
 import '../../../data/services/platform_service.dart';
 import '../../../data/services/storage_benchmark.dart';
+import '../../../data/services/uncached_file.dart';
 import '../../../domain/benchmark/benchmark_config.dart';
 import '../../../domain/benchmark/benchmark_report.dart';
 import '../../../domain/benchmark/cpu_workloads.dart';
@@ -111,7 +112,7 @@ class BenchmarkViewModel extends HardwareViewModel {
         // The user asked to stop; there is nothing to report.
       } on WrongAnswerException catch (error) {
         throw HardwareUnavailable('$error');
-      } on StorageBenchmarkException catch (error) {
+      } on StorageException catch (error) {
         throw HardwareUnavailable(error.message);
       } finally {
         _token = null;

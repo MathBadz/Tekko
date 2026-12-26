@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:tekko_app/data/services/latency_service.dart';
 import 'package:tekko_app/data/services/platform_service.dart';
 import 'package:tekko_app/domain/audio/tone_generator.dart';
+import 'package:tekko_app/domain/models/device_details.dart';
 import 'package:tekko_app/domain/models/device_info.dart';
 import 'package:tekko_app/domain/models/wireless.dart';
 
@@ -59,7 +60,40 @@ class FakePlatform implements PlatformService {
     batteryPercent: 76,
     thermalLevel: ThermalLevel.normal,
     batteryCelsius: 29.5,
+    availableRamBytes: 3000000000,
+    storageFreeBytes: 64000000000,
   );
+
+  @override
+  Future<DeviceDetails> deviceDetails() async => DeviceDetails.fromMap(const {
+    'cpuCores': [
+      {
+        'maxKhz': 2000000,
+        'currentKhz': 1800000,
+        'implementer': 65,
+        'part': 3333,
+      },
+      {
+        'maxKhz': 2850000,
+        'currentKhz': 2400000,
+        'implementer': 65,
+        'part': 3393,
+      },
+    ],
+    'gpuName': 'Mali-G715',
+    'screenWidth': 1080,
+    'screenHeight': 2400,
+    'xdpi': 420.0,
+    'ydpi': 420.0,
+    'refreshRates': [60.0, 120.0],
+    'batteryVolts': 4.12,
+    'batteryTechnology': 'Li-ion',
+    'securityPatch': '2026-12-05',
+    'uptimeSeconds': 93784,
+    'sensors': [
+      {'name': 'Accelerometer', 'maker': 'Bosch'},
+    ],
+  });
 
   @override
   Future<PermissionState> requestPermission(AppPermission permission) async {

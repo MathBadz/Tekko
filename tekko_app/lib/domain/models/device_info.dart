@@ -63,6 +63,7 @@ class DeviceConditions {
     this.isLowPowerMode = false,
     this.batteryCelsius,
     this.storageFreeBytes,
+    this.availableRamBytes,
     this.thermalLevel = ThermalLevel.unknown,
     this.thermalHeadroom,
   });
@@ -75,6 +76,7 @@ class DeviceConditions {
       isLowPowerMode: map['isLowPowerMode'] as bool? ?? false,
       batteryCelsius: (map['batteryCelsius'] as num?)?.toDouble(),
       storageFreeBytes: map['storageFreeBytes'] as int?,
+      availableRamBytes: map['availableRamBytes'] as int?,
       thermalLevel:
           ThermalLevel.values.asNameMap()[map['thermalLevel']] ??
           ThermalLevel.unknown,
@@ -90,6 +92,9 @@ class DeviceConditions {
   final bool isLowPowerMode;
   final double? batteryCelsius;
   final int? storageFreeBytes;
+
+  /// On iPhone, the memory this app may still use before it is closed.
+  final int? availableRamBytes;
   final ThermalLevel thermalLevel;
 
   /// 1.0 is the point where Android reports severe throttling.

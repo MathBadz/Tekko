@@ -1,6 +1,6 @@
 # Tekko
 
-A phone testing app for repair technicians and testers, for Android and iOS. It checks the screen, sound, Wi-Fi, and Bluetooth, benchmarks the phone, and produces a report to share.
+A phone testing app for repair technicians and testers, for Android and iOS. It checks the screen, sound, Wi-Fi, Bluetooth, memory, and storage, shows the phone's hardware details, benchmarks it, and produces a report to share.
 
 ## Run it
 
@@ -31,7 +31,7 @@ pwsh tool/create_release_key.ps1
 flutter build apk --release --target-platform android-arm64
 ```
 
-Only 64-bit builds are released: the storage benchmark has not been checked on 32-bit phones.
+Only 64-bit builds are released: the storage benchmark and storage test have not been checked on 32-bit phones.
 
 ## Still open
 

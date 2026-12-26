@@ -81,7 +81,7 @@ void main() {
     expect(_check({}).headline, 'No tests run yet');
     expect(
       _check({HardwareTest.touch: TestOutcome.passed}).headline,
-      'No faults so far, 10 not tested',
+      'No faults so far, ${HardwareTest.values.length - 1} not tested',
     );
     expect(
       _check({HardwareTest.touch: TestOutcome.failed}).headline,

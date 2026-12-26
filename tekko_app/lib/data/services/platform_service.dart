@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
+import '../../domain/models/device_details.dart';
 import '../../domain/models/device_info.dart';
 import '../../domain/models/wireless.dart';
 
@@ -69,6 +70,9 @@ class PlatformService {
 
   Future<DeviceConditions> conditions() async =>
       DeviceConditions.fromMap(await _callMap('device.conditions'));
+
+  Future<DeviceDetails> deviceDetails() async =>
+      DeviceDetails.fromMap(await _callMap('device.details'));
 
   Future<void> keepAwake({required bool enabled}) =>
       _call('device.keepAwake', enabled);

@@ -18,6 +18,7 @@ class PlatformBridge(activity: Activity, messenger: BinaryMessenger) :
     private val channel = MethodChannel(messenger, "tekko/platform")
     private val mainThread = Handler(Looper.getMainLooper())
     private val device = DeviceHandler(activity)
+    private val details = DetailsHandler(activity)
     private val permissions = PermissionHandler(activity)
     private val audio = AudioHandler(activity)
     private val wifi = WifiHandler(activity, mainThread)
@@ -32,6 +33,7 @@ class PlatformBridge(activity: Activity, messenger: BinaryMessenger) :
             when (call.method) {
                 "device.info" -> result.success(device.info())
                 "device.conditions" -> result.success(device.conditions())
+                "device.details" -> result.success(details.details())
                 "device.keepAwake" -> result.success(device.keepAwake(call.arguments as Boolean))
                 "device.preferFastestDisplay" ->
                     result.success(device.preferFastestDisplay(call.arguments as Boolean))

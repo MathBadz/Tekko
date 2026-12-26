@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/hardware_test.dart';
 import '../../core/app_scope.dart';
 import '../../core/test_scaffold.dart';
+import '../memory_tests/ram_test_screen.dart';
+import '../memory_tests/storage_test_screen.dart';
 import '../report/report_screen.dart';
 import '../screen_tests/multi_touch_test_screen.dart';
 import '../screen_tests/pixels_test_screen.dart';
@@ -26,6 +28,8 @@ Widget _screenFor(HardwareTest test, GuidedStep? guided) => switch (test) {
   HardwareTest.vibration => VibrationTestScreen(guided: guided),
   HardwareTest.wifi => WifiTestScreen(guided: guided),
   HardwareTest.bluetooth => BluetoothTestScreen(guided: guided),
+  HardwareTest.ram => RamTestScreen(guided: guided),
+  HardwareTest.storage => StorageTestScreen(guided: guided),
 };
 
 Future<bool?> openTest(

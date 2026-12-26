@@ -58,9 +58,10 @@ class _TouchTestScreenState extends State<TouchTestScreen> {
           'Drag a finger over the whole screen, right into the corners. '
           'The test passes by itself once every square is filled.',
       children: [
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: _open,
-          child: Text(result == null ? 'Start' : 'Try again'),
+          icon: const Icon(Icons.touch_app_rounded),
+          label: Text(result == null ? 'Start' : 'Try again'),
         ),
         if (result != null) ...[
           const SizedBox(height: Space.l),

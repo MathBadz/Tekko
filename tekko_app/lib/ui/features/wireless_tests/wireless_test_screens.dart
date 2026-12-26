@@ -128,9 +128,10 @@ class _WifiTestScreenState extends State<WifiTestScreen> with OwnsListenables {
                 ),
               ],
             ),
-            TextButton(
+            TextButton.icon(
               onPressed: _model.isMeasuring ? null : _model.measureLatency,
-              child: Text(_model.isMeasuring ? 'Measuring' : 'Measure again'),
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(_model.isMeasuring ? 'Measuring' : 'Measure again'),
             ),
           ],
           const SectionTitle('Nearby networks'),
@@ -148,9 +149,10 @@ class _WifiTestScreenState extends State<WifiTestScreen> with OwnsListenables {
                   'points to an antenna or radio fault.',
             ),
           const SizedBox(height: Space.s),
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: _model.isScanning ? null : _model.scan,
-            child: Text(_model.isScanning ? 'Scanning' : 'Scan for networks'),
+            icon: const Icon(Icons.search_rounded),
+            label: Text(_model.isScanning ? 'Scanning' : 'Scan for networks'),
           ),
         ],
       );
@@ -197,9 +199,10 @@ class _BluetoothTestScreenState extends State<BluetoothTestScreen>
             'Turn on Bluetooth and keep earbuds, a watch, or another '
             'phone nearby. Finding any device shows the radio works.',
         children: [
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: _model.isScanning ? null : _model.scan,
-            child: Text(
+            icon: const Icon(Icons.search_rounded),
+            label: Text(
               _model.isScanning
                   ? 'Scanning'
                   : _model.hasScanned

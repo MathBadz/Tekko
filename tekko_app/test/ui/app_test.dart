@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/app.dart';
+import 'package:tekko_app/domain/models/hardware_test.dart';
+import 'package:tekko_app/domain/models/test_result.dart';
+import 'package:tekko_app/ui/core/test_icons.dart';
+import 'package:tekko_app/ui/core/widgets.dart';
 import 'package:tekko_app/ui/features/screen_tests/touch_test_screen.dart';
 
 import '../support/fake_platform.dart';
@@ -65,6 +69,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(platform.calls, contains('vibrate'));
     expect(find.text('Fail'), findsOneWidget);
+    final tile = tester.widget<IconTile>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is IconTile && widget.icon == HardwareTest.vibration.icon,
+      ),
+    );
+    expect(tile.outcome, TestOutcome.failed);
   });
 
   testWidgets('Pass stays off until there is something to judge', (
@@ -72,8 +83,13 @@ void main() {
   ) async {
     await start(tester);
     await open(tester, 'Speakers');
-    FilledButton pass() =>
-        tester.widget(find.widgetWithText(FilledButton, 'Pass'));
+    // Buttons with icons are a subtype, which matching by exact type misses.
+    FilledButton pass() => tester.widget(
+      find.ancestor(
+        of: find.text('Pass'),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
     expect(pass().onPressed, isNull);
     for (var i = 0; i < 3; i++) {
       await tester.tap(find.text('Play').at(i));

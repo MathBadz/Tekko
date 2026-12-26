@@ -34,6 +34,7 @@ class HistoryScreen extends StatelessWidget {
             for (final check in history)
               ListTile(
                 contentPadding: EdgeInsets.zero,
+                leading: const IconTile(Icons.description_rounded),
                 title: Text(
                   check.jobReference.isEmpty
                       ? formatDateTime(check.startedAt)
@@ -45,7 +46,7 @@ class HistoryScreen extends StatelessWidget {
                   style: context.type.bodyMedium,
                 ),
                 trailing: Icon(
-                  Icons.chevron_right,
+                  Icons.chevron_right_rounded,
                   color: context.colors.inkMuted,
                 ),
                 onTap: () => Navigator.of(context).push(

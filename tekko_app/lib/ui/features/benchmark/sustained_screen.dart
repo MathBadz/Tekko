@@ -115,9 +115,10 @@ class _SustainedScreenState extends State<SustainedScreen>
                 ],
               ),
               const SizedBox(height: Space.l),
-              OutlinedButton(
+              OutlinedButton.icon(
                 onPressed: _model.cancel,
-                child: const Text('Stop'),
+                icon: const Icon(Icons.close_rounded),
+                label: const Text('Stop'),
               ),
             ] else ...[
               Wrap(
@@ -132,9 +133,10 @@ class _SustainedScreenState extends State<SustainedScreen>
                 ],
               ),
               const SizedBox(height: Space.m),
-              FilledButton(
+              FilledButton.icon(
                 onPressed: _model.run,
-                child: Text(
+                icon: const Icon(Icons.local_fire_department_rounded),
+                label: Text(
                   stability == null ? 'Start heat test' : 'Run again',
                 ),
               ),

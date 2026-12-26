@@ -6,6 +6,7 @@ import '../../domain/models/hardware_test.dart';
 import '../../domain/models/test_result.dart';
 import 'app_scope.dart';
 import 'hardware_view_model.dart';
+import 'test_icons.dart';
 import 'tekko_theme.dart';
 import 'widgets.dart';
 
@@ -75,6 +76,11 @@ class TestScaffold extends StatelessWidget {
       ),
       body: PageBody(
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconTile(test.icon, size: 60),
+          ),
+          const SizedBox(height: Space.m),
           Semantics(
             header: true,
             child: Text(test.label, style: context.type.headlineMedium),
@@ -104,18 +110,20 @@ class TestScaffold extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: OutlinedButton.icon(
                     onPressed: () => _finish(context, TestOutcome.failed),
-                    child: const Text('Fail'),
+                    icon: const Icon(Icons.close_rounded),
+                    label: const Text('Fail'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: FilledButton(
+                  child: FilledButton.icon(
                     onPressed: canJudge
                         ? () => _finish(context, TestOutcome.passed)
                         : null,
-                    child: const Text('Pass'),
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Pass'),
                   ),
                 ),
               ],

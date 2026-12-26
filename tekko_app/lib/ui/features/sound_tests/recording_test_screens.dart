@@ -51,9 +51,10 @@ class _MicrophoneTestScreenState extends State<MicrophoneTestScreen>
             'of speech, then listen to it. It should be clear, without '
             'crackling or a muffled sound. The clip is not saved.',
         children: [
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: isBusy ? null : _model.start,
-            child: Text(switch (_model.stage) {
+            icon: const Icon(Icons.mic_rounded),
+            label: Text(switch (_model.stage) {
               MicrophoneStage.idle => 'Record',
               MicrophoneStage.recording => 'Recording, speak now',
               MicrophoneStage.playing => 'Playing your recording',
@@ -152,9 +153,10 @@ class _AudioLoopTestScreenState extends State<AudioLoopTestScreen>
             'Set the volume to about three quarters and put the phone on '
             'the bench. It plays three tones and listens for them.',
         children: [
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: _model.isRunning ? null : _model.run,
-            child: Text(
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(
               _model.isRunning
                   ? 'Listening'
                   : detections == null

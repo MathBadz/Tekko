@@ -54,9 +54,10 @@ class _PixelsTestScreenState extends State<PixelsTestScreen> {
         'Wipe the glass and turn brightness up. Tap the screen to '
         'move through ${_Pattern.values.length} patterns.',
     children: [
-      OutlinedButton(
+      OutlinedButton.icon(
         onPressed: _open,
-        child: Text(_hasLooked ? 'Show patterns again' : 'Show patterns'),
+        icon: const Icon(Icons.palette_rounded),
+        label: Text(_hasLooked ? 'Show patterns again' : 'Show patterns'),
       ),
       const SectionTitle('What to look for'),
       ReadingPanel(

@@ -6,19 +6,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _fonts = {
-  'Archivo': ['Archivo-400', 'Archivo-500', 'Archivo-600'],
-  'ArchivoExpanded': ['ArchivoExpanded-600', 'ArchivoExpanded-700'],
-};
+const _families = ['BricolageGrotesque', 'Nunito'];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  for (final MapEntry(key: family, value: files) in _fonts.entries) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
-      loader.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
+  for (final family in _families) {
+    final bytes = File('assets/fonts/$family.ttf').readAsBytesSync();
+    final loader = FontLoader(family)
+      ..addFont(Future.value(ByteData.sublistView(bytes)));
     await loader.load();
   }
   await testMain();

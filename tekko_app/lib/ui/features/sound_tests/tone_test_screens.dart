@@ -120,9 +120,10 @@ class _ToneRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Space.s),
-        TextButton(
+        TextButton.icon(
           onPressed: onPlay,
-          child: Text(
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: Text(
             isPlaying ? 'Playing' : 'Play',
             semanticsLabel: '${isPlaying ? 'Playing' : 'Play'} ${tone.label}',
           ),
@@ -163,9 +164,10 @@ class _VibrationTestScreenState extends State<VibrationTestScreen>
           'Hold the phone in your hand. The vibration should feel firm, '
           'with no rattle from a loose part.',
       children: [
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: _model.vibrate,
-          child: Text(_model.hasVibrated ? 'Vibrate again' : 'Vibrate'),
+          icon: const Icon(Icons.vibration_rounded),
+          label: Text(_model.hasVibrated ? 'Vibrate again' : 'Vibrate'),
         ),
       ],
     ),

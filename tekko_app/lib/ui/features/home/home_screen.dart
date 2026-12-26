@@ -7,6 +7,7 @@ import '../../../data/repositories/check_repository.dart';
 import '../../../domain/models/hardware_test.dart';
 import '../../../domain/models/test_result.dart';
 import '../../core/app_scope.dart';
+import '../../core/test_icons.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
@@ -71,6 +72,7 @@ class HomeScreen extends StatelessWidget {
                                     group,
                                   ))
                                     _TestRow(
+                                      icon: test.icon,
                                       label: test.label,
                                       summary: test.summary,
                                       outcome:
@@ -80,11 +82,11 @@ class HomeScreen extends StatelessWidget {
                                 ],
                                 const SectionTitle('Performance'),
                                 _TestRow(
+                                  icon: Icons.bolt_rounded,
                                   label: 'Benchmark and heat test',
                                   summary:
                                       'Processor, memory, storage, drawing',
                                   value: score?.toString(),
-                                  showsMarker: false,
                                   onTap: () =>
                                       _open(context, const BenchmarkScreen()),
                                 ),
@@ -154,17 +156,23 @@ class _MatHeader extends StatelessWidget {
                     children: [
                       Text(
                         'Tekko',
-                        style: context.type.titleMedium?.copyWith(
-                          color: colors.onMat,
+                        style: context.type.headlineSmall?.copyWith(
+                          color: TekkoColors.accent,
                         ),
                       ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: onHistory,
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.onMat,
+                      // The rest of the row, so large text can wrap the label.
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: onHistory,
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.onMat,
+                            ),
+                            icon: const Icon(Icons.history_rounded),
+                            label: const Text('Past checks'),
+                          ),
                         ),
-                        child: const Text('Past checks'),
                       ),
                     ],
                   ),
@@ -185,11 +193,16 @@ class _MatHeader extends StatelessWidget {
                   const SizedBox(height: Space.l),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    child: FilledButton.icon(
                       onPressed: isDone
                           ? onReport
                           : () => runGuidedCheck(context),
-                      child: Text(
+                      icon: Icon(
+                        isDone
+                            ? Icons.description_rounded
+                            : Icons.play_arrow_rounded,
+                      ),
+                      label: Text(
                         isDone
                             ? 'View report'
                             : check.results.isEmpty
@@ -225,7 +238,7 @@ class _ProgressStrip extends StatelessWidget {
   final Map<HardwareTest, TestResult> results;
 
   Color? _fill(TestOutcome? outcome) => switch (outcome) {
-    TestOutcome.passed => TekkoColors.light.onMat,
+    TestOutcome.passed => TekkoColors.accent,
     TestOutcome.failed => TekkoColors.faultPixel,
     TestOutcome.skipped || null => null,
   };
@@ -256,20 +269,20 @@ class _ProgressStrip extends StatelessWidget {
 
 class _TestRow extends StatelessWidget {
   const _TestRow({
+    required this.icon,
     required this.label,
     required this.summary,
     required this.onTap,
     this.outcome,
     this.value,
-    this.showsMarker = true,
   });
 
+  final IconData icon;
   final String label;
   final String summary;
   final VoidCallback onTap;
   final TestOutcome? outcome;
   final String? value;
-  final bool showsMarker;
 
   @override
   Widget build(BuildContext context) {
@@ -277,16 +290,14 @@ class _TestRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: context.colors.line)),
         ),
         child: Row(
           children: [
-            if (showsMarker) ...[
-              StatusPixel(outcome: outcome),
-              const SizedBox(width: 14),
-            ],
+            IconTile(icon, outcome: outcome),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,9 +309,10 @@ class _TestRow extends StatelessWidget {
             ),
             if (trailing != null) ...[
               const SizedBox(width: Space.s),
-              Text(trailing, style: context.type.labelMedium),
+              VerdictWord(outcome: outcome, text: trailing),
             ],
-            Icon(Icons.chevron_right, color: context.colors.inkMuted),
+            const SizedBox(width: Space.s),
+            Icon(Icons.chevron_right_rounded, color: context.colors.inkMuted),
           ],
         ),
       ),

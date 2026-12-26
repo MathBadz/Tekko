@@ -8,6 +8,7 @@ import '../../../domain/models/hardware_test.dart';
 import '../../../domain/models/test_result.dart';
 import '../../../domain/report_text.dart';
 import '../../core/app_scope.dart';
+import '../../core/test_icons.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
@@ -109,15 +110,17 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
             ],
             const SizedBox(height: Space.l),
-            FilledButton(
+            FilledButton.icon(
               onPressed: check.isEmpty ? null : () => _share(check),
-              child: const Text('Share report'),
+              icon: const Icon(Icons.share_rounded),
+              label: const Text('Share report'),
             ),
             if (widget.past == null && !check.isEmpty) ...[
               const SizedBox(height: Space.s),
-              OutlinedButton(
+              OutlinedButton.icon(
                 onPressed: _startNew,
-                child: const Text('Save and start a new check'),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Save and start a new check'),
               ),
             ],
           ],
@@ -143,20 +146,20 @@ class _ResultRow extends StatelessWidget {
           children: [
             Row(
               children: [
-                StatusPixel(outcome: result?.outcome),
+                IconTile(test.icon, outcome: result?.outcome, size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(test.label, style: context.type.titleMedium),
                 ),
-                Text(
-                  result?.outcome.label ?? 'Not run',
-                  style: context.type.labelMedium,
+                VerdictWord(
+                  outcome: result?.outcome,
+                  text: result?.outcome.label ?? 'Not run',
                 ),
               ],
             ),
             for (final reading in measurements)
               Padding(
-                padding: const EdgeInsets.only(left: 26, top: 2),
+                padding: const EdgeInsets.only(left: 52, top: 2),
                 child: Row(
                   children: [
                     Expanded(

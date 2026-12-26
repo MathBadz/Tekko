@@ -1,40 +1,58 @@
-// Small shared widgets: status markers, readings, notices, and page layout.
+// Small shared widgets: icon tiles, readings, notices, and page layout.
 
 import 'package:flutter/material.dart';
 
 import '../../domain/models/test_result.dart';
 import 'tekko_theme.dart';
 
-/// The square that marks a test's state. Always shown next to a word.
-class StatusPixel extends StatelessWidget {
-  const StatusPixel({super.key, required this.outcome, this.size = 14});
+/// An icon on a square tile that turns green or red with the verdict.
+/// Colour is never the only signal: show the verdict word beside it.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.outcome, this.size = 44});
 
+  final IconData icon;
   final TestOutcome? outcome;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fill = switch (outcome) {
-      TestOutcome.passed => colors.pass,
-      TestOutcome.failed => colors.fail,
-      TestOutcome.skipped || null => null,
+    final (fill, ink) = switch (outcome) {
+      TestOutcome.passed => (colors.pass, colors.surface),
+      TestOutcome.failed => (colors.fail, colors.surface),
+      TestOutcome.skipped || null => (colors.mat, TekkoColors.accent),
     };
-    // Small and quiet until there is a result, so it never reads as a checkbox.
-    final side = fill == null ? size * 0.5 : size;
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: Center(
-          child: Container(
-            width: side,
-            height: side,
-            decoration: BoxDecoration(
-              color: fill ?? colors.unlit,
-              borderRadius: BorderRadius.circular(side * 0.2),
-            ),
-          ),
-        ),
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(size * 0.25),
+      ),
+      child: Icon(icon, size: size * 0.55, color: ink),
+    );
+  }
+}
+
+/// A verdict as a word, in the verdict's colour.
+class VerdictWord extends StatelessWidget {
+  const VerdictWord({super.key, required this.outcome, required this.text});
+
+  final TestOutcome? outcome;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Text(
+      text,
+      style: context.type.labelMedium?.copyWith(
+        color: switch (outcome) {
+          TestOutcome.passed => colors.pass,
+          TestOutcome.failed => colors.fail,
+          TestOutcome.skipped || null => colors.inkMuted,
+        },
       ),
     );
   }
@@ -137,16 +155,25 @@ class Notice extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.colors.link, width: 1.5),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: context.type.bodyLarge),
-          if (actionLabel != null)
-            TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: onAction,
-              child: Text(actionLabel!),
+          Icon(Icons.warning_amber_rounded, color: context.colors.link),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(message, style: context.type.bodyLarge),
+                if (actionLabel != null)
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: onAction,
+                    child: Text(actionLabel!),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     ),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/benchmark/benchmark_report.dart';
 import '../../core/app_scope.dart';
+import '../../core/test_icons.dart';
 import '../../core/hardware_view_model.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
@@ -102,9 +103,10 @@ class _IdleView extends StatelessWidget {
         ],
         if (report != null) BenchmarkBreakdown(report: report),
         const SizedBox(height: Space.m),
-        FilledButton(
+        FilledButton.icon(
           onPressed: model.run,
-          child: Text(report == null ? 'Start benchmark' : 'Run again'),
+          icon: const Icon(Icons.bolt_rounded),
+          label: Text(report == null ? 'Start benchmark' : 'Run again'),
         ),
         const SectionTitle('Heat test'),
         Text(
@@ -114,11 +116,12 @@ class _IdleView extends StatelessWidget {
           style: context.type.bodyMedium,
         ),
         const SizedBox(height: Space.m),
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SustainedScreen()),
           ),
-          child: const Text('Open heat test'),
+          icon: const Icon(Icons.local_fire_department_rounded),
+          label: const Text('Open heat test'),
         ),
       ],
     );
@@ -161,7 +164,11 @@ class _RunningView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Space.l),
-        OutlinedButton(onPressed: model.cancel, child: const Text('Stop')),
+        OutlinedButton.icon(
+          onPressed: model.cancel,
+          icon: const Icon(Icons.close_rounded),
+          label: const Text('Stop'),
+        ),
       ],
     );
   }
@@ -184,6 +191,7 @@ class BenchmarkBreakdown extends StatelessWidget {
           if (report.readings[category] case final metrics?)
             ExpansionTile(
               shape: const Border(),
+              leading: IconTile(category.icon, size: 40),
               title: Text(category.label, style: context.type.titleMedium),
               subtitle: Text(category.summary, style: context.type.bodyMedium),
               trailing: Text(

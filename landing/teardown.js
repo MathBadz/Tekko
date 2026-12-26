@@ -2,7 +2,7 @@
 
 const STEPS = ["intro", "screen", "sound", "signal", "inside"];
 // Number of app tests behind each step after the intro, in the app's order.
-const TESTS_PER_STEP = [4, 5, 2, 2];
+const TESTS_PER_STEP = [4, 5, 2, 3];
 // The demo's one fault is the earpiece, the second sound test.
 const FAILED_TEST = 5;
 // A step's tests start filling this long before it arrives, and finish just before

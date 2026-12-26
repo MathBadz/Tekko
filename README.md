@@ -1,6 +1,6 @@
 # Tekko
 
-A phone testing app for repair technicians and testers, built with Flutter for Android and iOS. It checks the screen, sound, Wi-Fi and Bluetooth, benchmarks the phone, and produces a report to share.
+A phone testing app for repair technicians and testers, built with Flutter for Android and iOS. It checks the screen, sound, Wi-Fi and Bluetooth, memory, storage and battery, benchmarks the phone, and produces a report to share.
 
 <img src="landing/images/home.webp" alt="Tekko home screen with demo data" width="270">
 

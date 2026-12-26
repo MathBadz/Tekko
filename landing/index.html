@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tekko: phone testing for repair technicians</title>
+  <meta name="description" content="Test a phone's screen, sound, Wi-Fi, and Bluetooth, benchmark it, and share the report. Built for repair technicians and testers.">
+  <meta name="theme-color" content="#134b80">
+  <meta property="og:title" content="Tekko: phone testing for repair technicians">
+  <meta property="og:description" content="Know what is broken before you open it.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <canvas class="hero-grid" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Tekko</a>
+        <ul>
+          <li><a href="#tests">Tests</a></li>
+          <li><a href="#benchmark">Benchmark</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ul>
+      </nav>
+      <div class="hero-copy">
+        <h1>Know what’s broken before you open it</h1>
+        <p class="lead">Tekko checks a phone’s screen, sound, Wi-Fi, and Bluetooth, then measures its speed and how it copes with heat. You get one report to show the customer.</p>
+        <p class="actions"><a class="button" href="#tests">See the tests</a></p>
+        <p class="status">In development for Android and iPhone. Not in the app stores yet.</p>
+      </div>
+      <p class="hero-readout"><span>This background is the touch test. Drag across it.</span> <output class="hero-count"></output></p>
+    </div>
+    <img class="hero-phone" src="/images/home.webp" width="540" height="1200" alt="Tekko’s start screen, listing the phone’s details and its screen and sound tests" fetchpriority="high">
+  </header>
+
+  <main id="main">
+    <section class="wrap section tests" id="tests">
+      <h2>Eleven tests, one pass through the phone</h2>
+      <p class="intro">Run them in order as a full check, or open only the one you need. Where the phone can judge itself, it does. Where it takes eyes or ears, Tekko asks you.</p>
+      <div class="test-groups">
+        <section>
+          <h3>Screen</h3>
+          <dl>
+            <div><dt>Pixels and colour</dt><dd>Eight full-screen patterns for dead pixels, burn-in, and tint</dd></div>
+            <div><dt>Touch coverage</dt><dd>Passes once every square has been touched</dd></div>
+            <div><dt>Multi-touch</dt><dd>Tracks each finger and the most seen at once</dd></div>
+            <div><dt>Refresh rate</dt><dd>Timed from real frames, not read from a spec sheet</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Sound</h3>
+          <dl>
+            <div><dt>Speakers</dt><dd>Left, right, and a sweep that brings out buzzing</dd></div>
+            <div><dt>Earpiece</dt><dd>A tone sent only to the call speaker</dd></div>
+            <div><dt>Microphone</dt><dd>Records four seconds and plays it back</dd></div>
+            <div><dt>Speaker to mic loop</dt><dd>Plays three tones and listens for them itself</dd></div>
+            <div><dt>Vibration</dt><dd>One long pulse to feel for a loose motor</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Wireless</h3>
+          <dl>
+            <div><dt>Wi-Fi</dt><dd>Signal, link speed, response time, and failed attempts</dd></div>
+            <div><dt>Bluetooth</dt><dd>Radio features and a live scan of nearby devices</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="section pixel" aria-labelledby="pixel-title">
+      <div class="wrap pixel-inner">
+        <div>
+          <h2 id="pixel-title">One white screen isn’t enough</h2>
+          <p>Two pixels in this panel are faulty. White shows one and hides the other. Change the colour and watch them swap.</p>
+          <div class="swatches" role="group" aria-label="Test colour">
+            <button type="button" data-color="white" aria-pressed="true">White</button>
+            <button type="button" data-color="black" aria-pressed="false">Black</button>
+            <button type="button" data-color="red" aria-pressed="false">Red</button>
+            <button type="button" data-color="green" aria-pressed="false">Green</button>
+            <button type="button" data-color="blue" aria-pressed="false">Blue</button>
+          </div>
+          <p class="pixel-note" role="status"></p>
+        </div>
+        <div class="panel" aria-hidden="true"><i class="fault dead-green"></i><i class="fault stuck-red"></i></div>
+      </div>
+    </section>
+
+    <section class="wrap section benchmark" id="benchmark">
+      <div class="benchmark-head">
+        <h2>A fast phone can still be a hot phone</h2>
+        <p class="intro">Most benchmarks finish before a phone warms up. Tekko’s heat test keeps every core busy for 3, 10, or 20 minutes and reports the slowest stretch as a share of the fastest.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Speed during a ten-minute heat test</title>
+          <desc id="chart-desc">An illustration. Two phones start at the same speed. One stays above 93 percent. The other falls to about 61 percent within five minutes.</desc>
+          <g class="grid"><path d="M56 40H880M56 160H880M56 280H880"/></g>
+          <g class="axis"><text class="side" x="0" y="45">100%</text><text class="side" x="0" y="165">50%</text><text class="side" x="0" y="285">0%</text><text x="56" y="315">Start</text><text x="880" y="315" text-anchor="end">10 min</text></g>
+          <path class="line steady" d="M56 40L138 42L221 45L303 49L386 52L468 54L550 55L633 56L715 56L798 57L880 57"/>
+          <path class="line slowing" d="M56 40L138 43L221 58L262 88L303 116L386 128L468 132L550 131L633 133L715 134L798 133L880 134"/>
+          <text class="label steady" x="880" y="88" text-anchor="end">Healthy cooling, 93% stable</text>
+          <text class="label slowing" x="880" y="165" text-anchor="end">Poor thermal contact, 61% stable</text>
+        </svg>
+        <figcaption>Illustration of two typical patterns, not measurements of real phones.</figcaption>
+      </figure>
+      <div class="method">
+        <h3>What goes into the score</h3>
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">What it runs</th><th scope="col">Weight</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Single core</th><td>Hashing, compression, route finding, text, physics, matrix maths, image blur</td><td>25%</td></tr>
+            <tr><th scope="row">All cores</th><td>The same seven jobs on every core at once</td><td>25%</td></tr>
+            <tr><th scope="row">Storage</th><td>Large and small reads and writes, with the system’s file cache bypassed</td><td>20%</td></tr>
+            <tr><th scope="row">Memory</th><td>Copy speed and access delay</td><td>15%</td></tr>
+            <tr><th scope="row">Rendering</th><td>A fixed moving 2D scene, scored on its slow frames</td><td>15%</td></tr>
+          </tbody>
+        </table>
+        <p>Every speed measurement is repeated and shown with its variation, so you can tell a slow phone from an unsteady reading. Android and iPhone run the same processor code.</p>
+      </div>
+    </section>
+
+    <section class="wrap section limits" id="limits">
+      <h2>What no app can tell you</h2>
+      <p class="intro">Android and iOS keep some readings from every app. Tekko shows “Not available” instead of guessing.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Platform limits">
+        <table>
+          <thead><tr><th scope="col">Reading</th><th scope="col">Android</th><th scope="col">iPhone</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wi-Fi signal strength</th><td>Yes</td><td>Not available</td></tr>
+            <tr><th scope="row">List of nearby <span class="nowrap">Wi-Fi</span> networks</th><td>Yes, four scans every two minutes</td><td>Not available</td></tr>
+            <tr><th scope="row">Nearby Bluetooth devices</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Heat level</th><td>Yes, Android 10 and later</td><td>Yes</td></tr>
+            <tr><th scope="row">Battery temperature</th><td>Yes</td><td>Not available</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <h2>The phone’s data stays on the phone</h2>
+      <p>No account, no ads, and no server. Reports are saved on the device, and one leaves only when you share it. Recordings are never saved. The <span class="nowrap">Wi-Fi</span> test times a few connections to a public address, 1.1.1.1, and sends nothing about you or the phone.</p>
+      <p class="small">Tekko is in development for Android and iPhone.</p>
+    </div>
+  </footer>
+  <script src="/main.js" defer></script>
+</body>
+</html>

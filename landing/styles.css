@@ -113,7 +113,7 @@ h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
 .quiet-link { font-weight: 700; }
 
 .checks { padding: .875rem 1.125rem; border-radius: 18px; background: var(--ink); color: #fff; }
-.squares { display: flex; gap: .3125rem; padding: 0; list-style: none; }
+.squares { display: grid; grid-template-columns: repeat(13, auto); justify-content: center; gap: .3125rem; padding: 0; list-style: none; }
 .squares li { width: 1.125rem; height: 1.125rem; border-radius: 5px; background: var(--idle); transition: background-color .2s var(--ease), transform .3s var(--ease); }
 .squares li.passed { background: var(--lime); transform: translateY(-2px); }
 .squares li.failed { background: var(--fail); transform: translateY(-2px); }

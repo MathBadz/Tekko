@@ -1,8 +1,8 @@
 // Turns scrolling and the pointer into the pose of the phone and its check squares.
 
-const STEPS = ["intro", "screen", "sound", "signal", "inside"];
+const STEPS = ["intro", "screen", "sound", "camera", "controls", "signal", "inside"];
 // Number of app tests behind each step after the intro, in the app's order.
-const TESTS_PER_STEP = [4, 5, 2, 3];
+const TESTS_PER_STEP = [4, 5, 3, 4, 5, 4];
 // The demo's one fault is the earpiece, the second sound test.
 const FAILED_TEST = 5;
 // A step's tests start filling this long before it arrives, and finish just before
@@ -94,7 +94,7 @@ export function setUpTeardown({ section, touchGrid }) {
     // The view turns to the board between the screen step and the sound step.
     const turn = clamp((position - 1.1) / 0.6);
     target.focus = calm.matches ? Math.round(turn) : smooth(turn);
-    phone.style.setProperty("--inside", arrival(position, 4).toFixed(3));
+    phone.style.setProperty("--inside", arrival(position, STEPS.indexOf("inside")).toFixed(3));
     touchGrid.sweep(arrival(position, 1));
     showChecks(position);
     run();

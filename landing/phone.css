@@ -112,6 +112,9 @@
 .motor { --x: 128; --y: 355; --w: 50; --h: 20; --r: 10; --edge: #767c84; --lip: #e6e9ec; }
 .mic { --x: 98; --y: 376; --w: 14; --h: 14; --r: 7; --edge: #767c84; --lip: #e6e9ec; }
 .usb { --x: 83; --y: 399; --w: 34; --h: 15; --r: 4; --edge: #767c84; --lip: #e6e9ec; }
+.flash { --x: 33; --y: 135; --w: 16; --h: 16; --r: 8; --edge: #767c84; --lip: #e6e9ec; }
+.proximity { --x: 134; --y: 9; --w: 11; --h: 11; --r: 5.5; --edge: #767c84; --lip: #e6e9ec; }
+.motion { --x: 165; --y: 77; --w: 20; --h: 20; --r: 3; --edge: #0b0c0e; --lip: #353941; }
 
 /* The other layers lift away and fade, so the board can be read. */
 .display > *, .glass > * { opacity: calc(1 - var(--focus) * 2.2); }
@@ -168,7 +171,26 @@
 .tint-earpiece { fill: var(--fail); }
 .phone[data-step="sound"] .tint-sound,
 .phone[data-step="sound"] .tint-earpiece,
-.phone[data-step="signal"] .tint-signal { opacity: .8; }
+.phone[data-step="signal"] .tint-signal,
+.phone[data-step="controls"] .tint-controls,
+.phone[data-step="inside"] .tint-charge { opacity: .8; }
+
+.tint-flash { fill: #fff8d6; }
+.phone[data-step="camera"] .tint-flash { opacity: 1; }
+.phone[data-step="camera"] .flash > svg { filter: drop-shadow(0 0 calc(var(--u) * .7) #fff1a8); }
+
+.lens-ring {
+  position: absolute;
+  inset: 0;
+  border: calc(var(--u) * .4) solid var(--lime);
+  border-radius: inherit;
+  opacity: 0;
+  transform: translateZ(1px);
+  transition: opacity .25s var(--ease);
+}
+.phone[data-step="camera"] .lens-ring { opacity: 1; }
+
+.phone[data-step="controls"] .key { --edge: #9bc32f; --lip: #e2ff94; width: calc(var(--u) * .9); background: var(--lime); }
 
 .antenna { position: absolute; inset: 0; width: 100%; height: 100%; }
 .antenna path { fill: none; stroke: var(--lime); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .25s var(--ease); }

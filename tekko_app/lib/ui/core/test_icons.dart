@@ -20,6 +20,7 @@ extension HardwareTestIcon on HardwareTest {
     HardwareTest.bluetooth => Icons.bluetooth_rounded,
     HardwareTest.ram => Icons.developer_board_rounded,
     HardwareTest.storage => Icons.storage_rounded,
+    HardwareTest.battery => Icons.battery_charging_full_rounded,
   };
 }
 

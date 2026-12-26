@@ -36,9 +36,6 @@ class DetailSection {
 const _smallestScreenInches = 3.0;
 const _largestScreenInches = 20.0;
 
-/// No processor runs below this, so a lower figure is a false reading.
-const _lowestRealKhz = 10000;
-
 List<DetailSection> describeDevice(
   DeviceInfo info,
   DeviceConditions conditions,
@@ -76,7 +73,7 @@ List<DetailSection> _processor(DeviceInfo info, DeviceDetails details) {
     if (details.cores.isNotEmpty)
       DetailSection(DetailTab.processor, 'Speed right now', [
         for (final (index, core) in details.cores.indexed)
-          ('Core ${index + 1}', _clock(core.currentKhz)),
+          ('Core ${index + 1}', formatClock(core.currentKhz)),
       ]),
     DetailSection(DetailTab.processor, 'Graphics', [
       ('Name', details.text('gpuName')),
@@ -108,17 +105,11 @@ String _groupName(int count, CpuCore core) {
 }
 
 String? _clockRange(CpuCore core) {
-  final highest = _clock(core.maxKhz);
+  final highest = formatClock(core.maxKhz);
   if (highest == null) return null;
-  final lowest = _clock(core.minKhz);
+  final lowest = formatClock(core.minKhz);
   return lowest == null ? 'Up to $highest' : '$lowest to $highest';
 }
-
-String? _clock(int? khz) => switch (khz) {
-  null || < _lowestRealKhz => null,
-  >= 1000000 => '${(khz / 1000000).toStringAsFixed(2)} GHz',
-  _ => '${(khz / 1000).round()} MHz',
-};
 
 List<DetailSection> _memory(
   DeviceInfo info,

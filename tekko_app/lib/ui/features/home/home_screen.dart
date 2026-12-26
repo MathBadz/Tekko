@@ -12,6 +12,7 @@ import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
 import '../details/details_screen.dart';
+import '../live/live_screen.dart';
 import '../report/history_screen.dart';
 import '../report/report_screen.dart';
 import 'test_navigator.dart';
@@ -74,6 +75,13 @@ class HomeScreen extends StatelessWidget {
                                   summary: 'Chip, memory, screen, battery',
                                   onTap: () =>
                                       _open(context, const DetailsScreen()),
+                                ),
+                                _TestRow(
+                                  icon: Icons.show_chart_rounded,
+                                  label: 'Live stats',
+                                  summary: 'Memory, chip, battery, network',
+                                  onTap: () =>
+                                      _open(context, const LiveScreen()),
                                 ),
                                 for (final group in TestGroup.values) ...[
                                   SectionTitle(group.label),

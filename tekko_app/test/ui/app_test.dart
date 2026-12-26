@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/app.dart';
+import 'package:tekko_app/domain/diagnostics/diagnostics_config.dart';
+import 'package:tekko_app/domain/models/battery.dart';
 import 'package:tekko_app/domain/models/hardware_test.dart';
 import 'package:tekko_app/domain/models/integrity.dart';
 import 'package:tekko_app/domain/models/test_result.dart';
@@ -46,6 +48,7 @@ void main() {
         latency: const FakeLatency(),
         memoryCheck: const FakeMemoryCheck(),
         storageCheck: const FakeStorageCheck(),
+        compute: const FakeCompute(),
       ),
     );
     await tester.pumpAndSettle();
@@ -186,6 +189,114 @@ void main() {
     expect(pass.onPressed, isNull);
   });
 
+  testWidgets('the battery test shows health and measures a load', (
+    tester,
+  ) async {
+    await start(tester);
+    await open(tester, 'Battery');
+    // 2660 mAh at 76% is 3500 mAh when full, 70% of 5000.
+    expect(find.text('70%'), findsOneWidget);
+    expect(find.textContaining('Below 80%'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Start load test'), 200);
+    await tester.tap(find.text('Start load test'));
+    await tester.pump();
+    expect(find.text('Stop'), findsOneWidget);
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(DiagnosticsConfig.batteryRefresh);
+    }
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Power drawn'), 200);
+    expect(find.text('3.9 W'), findsWidgets);
+    expect(platform.calls, contains('keepAwake.false'));
+    await tester.tap(find.text('Pass'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pass'), findsOneWidget);
+  });
+
+  Future<void> startLoad(WidgetTester tester) async {
+    await start(tester);
+    await open(tester, 'Battery');
+    await tester.scrollUntilVisible(find.text('Start load test'), 200);
+    await tester.tap(find.text('Start load test'));
+    await tester.pump(DiagnosticsConfig.batteryRefresh);
+  }
+
+  testWidgets('the load test can be stopped', (tester) async {
+    await startLoad(tester);
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start load test'), findsOneWidget);
+    expect(platform.calls.last, 'keepAwake.false');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('plugging in the charger stops the load test', (tester) async {
+    await startLoad(tester);
+    platform.isPlugged = true;
+    await tester.pump(DiagnosticsConfig.batteryRefresh);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Charger plugged in, so the load test stopped.'),
+      findsOneWidget,
+    );
+    expect(platform.calls.last, 'keepAwake.false');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the load test waits for the charger to be unplugged', (
+    tester,
+  ) async {
+    platform.isPlugged = true;
+    await start(tester);
+    await open(tester, 'Battery');
+    await tester.scrollUntilVisible(find.text('Start load test'), 200);
+    expect(
+      find.text('Unplug the charger to run the load test.'),
+      findsOneWidget,
+    );
+    final button = tester.widget<OutlinedButton>(
+      find.ancestor(
+        of: find.text('Start load test'),
+        matching: find.bySubtype<OutlinedButton>(),
+      ),
+    );
+    expect(button.onPressed, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a battery Android calls faulty cannot be passed', (
+    tester,
+  ) async {
+    platform.batteryHealth = BatteryHealth.dead;
+    await start(tester);
+    await open(tester, 'Battery');
+    final pass = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Pass'),
+        matching: find.bySubtype<FilledButton>(),
+      ),
+    );
+    expect(pass.onPressed, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('live stats update while the page is open', (tester) async {
+    await start(tester);
+    await open(tester, 'Live stats');
+    expect(find.text('63%'), findsOneWidget);
+    await tester.pump(DiagnosticsConfig.liveRefresh);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('2.0 MB/s'), 200);
+    expect(find.text('Uploading 50 KB/s'), findsOneWidget);
+    // Closing the page stops its timer.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the report can be shared', (tester) async {
     await start(tester);
     await open(tester, 'Vibration');
@@ -246,6 +357,8 @@ void main() {
       'Bluetooth',
       'RAM',
       'Storage',
+      'Battery',
+      'Live stats',
       'Benchmark and heat test',
     ]) {
       await open(tester, label);

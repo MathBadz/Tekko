@@ -77,6 +77,18 @@ final class DeviceHandler {
     return values
   }
 
+  /// iOS only says how full the battery is and whether it is charging.
+  func battery() -> [String: Any] {
+    let level = UIDevice.current.batteryLevel
+    let state = UIDevice.current.batteryState
+    var values: [String: Any] = ["isPlugged": state == .charging || state == .full]
+    // A negative level means iOS does not know it.
+    if level >= 0 {
+      values["percent"] = Int((level * 100).rounded())
+    }
+    return values
+  }
+
   private static func name(of state: ProcessInfo.ThermalState) -> String {
     switch state {
     case .nominal: return "normal"

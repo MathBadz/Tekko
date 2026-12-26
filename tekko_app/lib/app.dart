@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'data/repositories/check_repository.dart';
+import 'data/services/compute_benchmark.dart';
 import 'data/services/latency_service.dart';
 import 'data/services/memory_check.dart';
 import 'data/services/platform_service.dart';
@@ -19,12 +20,14 @@ class TekkoApp extends StatefulWidget {
     this.latency = const LatencyService(),
     this.memoryCheck = const MemoryCheck(),
     this.storageCheck = const StorageCheck(),
+    this.compute = const ComputeBenchmark(),
   });
 
   final PlatformService platform;
   final LatencyService latency;
   final MemoryCheck memoryCheck;
   final StorageCheck storageCheck;
+  final ComputeBenchmark compute;
 
   @override
   State<TekkoApp> createState() => _TekkoAppState();
@@ -52,6 +55,7 @@ class _TekkoAppState extends State<TekkoApp> {
         latency: widget.latency,
         memoryCheck: widget.memoryCheck,
         storageCheck: widget.storageCheck,
+        compute: widget.compute,
         child: _app(const HomeScreen()),
       );
     },

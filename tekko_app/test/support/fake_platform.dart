@@ -3,11 +3,15 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:tekko_app/data/services/compute_benchmark.dart';
+import 'package:tekko_app/data/services/isolate_worker.dart';
 import 'package:tekko_app/data/services/latency_service.dart';
 import 'package:tekko_app/data/services/platform_service.dart';
 import 'package:tekko_app/domain/audio/tone_generator.dart';
+import 'package:tekko_app/domain/models/battery.dart';
 import 'package:tekko_app/domain/models/device_details.dart';
 import 'package:tekko_app/domain/models/device_info.dart';
+import 'package:tekko_app/domain/models/live_stats.dart';
 import 'package:tekko_app/domain/models/wireless.dart';
 
 class FakeLatency implements LatencyService {
@@ -25,6 +29,38 @@ class FakeLatency implements LatencyService {
     required bool Function() isCancelled,
   }) async => LatencyReading.fromSamples([3, 2, 3, 3, 4, 3, 2, 3, 3, 3]);
 }
+
+/// Stands in for the processor load, which would otherwise start real workers.
+class FakeCompute extends ComputeBenchmark {
+  const FakeCompute();
+
+  @override
+  Stream<double> runSustained(
+    Duration length,
+    CancelToken token, {
+    required int workers,
+  }) async* {
+    await token.pause(length);
+    yield 1;
+  }
+}
+
+/// A worn battery that drains and warms a little with every reading.
+BatteryReading fakeBattery({
+  int reading = 0,
+  bool isPlugged = false,
+  BatteryHealth health = BatteryHealth.good,
+}) => BatteryReading(
+  percent: 76,
+  isPlugged: isPlugged,
+  health: health,
+  celsius: 29 + reading * 0.1,
+  volts: reading == 0 ? 4.1 : 3.9,
+  milliamps: 1000,
+  chargeMah: 2660 - reading * 1.0,
+  cycleCount: 412,
+  designMah: 5000,
+);
 
 class FakePlatform implements PlatformService {
   FakePlatform({Directory? directory})
@@ -94,6 +130,35 @@ class FakePlatform implements PlatformService {
       {'name': 'Accelerometer', 'maker': 'Bosch'},
     ],
   });
+
+  bool isPlugged = false;
+  BatteryHealth batteryHealth = BatteryHealth.good;
+  int _batteryReadings = 0;
+  int _liveReadings = 0;
+
+  @override
+  Future<BatteryReading> battery() async => fakeBattery(
+    reading: _batteryReadings++,
+    isPlugged: isPlugged,
+    health: batteryHealth,
+  );
+
+  @override
+  Future<LiveStats> liveStats() async {
+    final reading = _liveReadings++;
+    return LiveStats.fromMap({
+      'uptimeMillis': reading * 1000,
+      'cpuCores': [
+        {'maxKhz': 2000000, 'currentKhz': 1500000},
+        {'maxKhz': 2850000},
+      ],
+      'totalRamBytes': 8000000000,
+      'availableRamBytes': 3000000000,
+      'receivedBytes': reading * 2000000,
+      'sentBytes': reading * 50000,
+      'thermalLevel': 'normal',
+    });
+  }
 
   @override
   Future<PermissionState> requestPermission(AppPermission permission) async {

@@ -110,7 +110,7 @@ class DeviceHandler(private val activity: Activity) {
         )
     }
 
-    private fun thermalLevel(): String {
+    fun thermalLevel(): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unknown"
         return when (power.currentThermalStatus) {
             PowerManager.THERMAL_STATUS_NONE -> "normal"

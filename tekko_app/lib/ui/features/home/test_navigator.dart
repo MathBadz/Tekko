@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/hardware_test.dart';
 import '../../core/app_scope.dart';
 import '../../core/test_scaffold.dart';
+import '../battery/battery_test_screen.dart';
 import '../memory_tests/ram_test_screen.dart';
 import '../memory_tests/storage_test_screen.dart';
 import '../report/report_screen.dart';
@@ -30,6 +31,7 @@ Widget _screenFor(HardwareTest test, GuidedStep? guided) => switch (test) {
   HardwareTest.bluetooth => BluetoothTestScreen(guided: guided),
   HardwareTest.ram => RamTestScreen(guided: guided),
   HardwareTest.storage => StorageTestScreen(guided: guided),
+  HardwareTest.battery => BatteryTestScreen(guided: guided),
 };
 
 Future<bool?> openTest(

@@ -5,8 +5,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
+import '../../domain/models/battery.dart';
 import '../../domain/models/device_details.dart';
 import '../../domain/models/device_info.dart';
+import '../../domain/models/live_stats.dart';
 import '../../domain/models/wireless.dart';
 
 enum AppPermission { microphone, location, bluetooth }
@@ -73,6 +75,12 @@ class PlatformService {
 
   Future<DeviceDetails> deviceDetails() async =>
       DeviceDetails.fromMap(await _callMap('device.details'));
+
+  Future<BatteryReading> battery() async =>
+      BatteryReading.fromMap(await _callMap('device.battery'));
+
+  Future<LiveStats> liveStats() async =>
+      LiveStats.fromMap(await _callMap('device.live'));
 
   Future<void> keepAwake({required bool enabled}) =>
       _call('device.keepAwake', enabled);

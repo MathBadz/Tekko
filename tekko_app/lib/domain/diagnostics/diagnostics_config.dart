@@ -1,4 +1,5 @@
-// Sizes and intervals for the RAM test, the storage test, and the details page.
+// Sizes and intervals for the RAM, storage, and battery tests, and the pages
+// that show readings.
 
 abstract final class DiagnosticsConfig {
   static const _mebibyte = 1024 * 1024;
@@ -24,4 +25,24 @@ abstract final class DiagnosticsConfig {
   static const storageReserveBytes = 512 * _mebibyte;
 
   static const detailsRefresh = Duration(seconds: 2);
+
+  static const liveRefresh = Duration(seconds: 1);
+
+  /// Readings kept for each live chart.
+  static const liveHistory = 60;
+
+  static const batteryRefresh = Duration(seconds: 2);
+  static const batteryLoadLength = Duration(minutes: 2);
+
+  /// A weak battery can switch the phone off under load when lower than this.
+  static const batteryLoadMinPercent = 15;
+
+  /// The load stops here to protect the battery.
+  static const batteryLoadMaxCelsius = 45.0;
+
+  /// Below this the capacity estimate is too rough to show.
+  static const batteryMinPercentForCapacity = 30;
+
+  /// The usual point at which a battery is replaced.
+  static const batteryWornPercent = 80;
 }

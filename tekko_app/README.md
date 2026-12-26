@@ -1,6 +1,6 @@
 # Tekko
 
-A phone testing app for repair technicians and testers, for Android and iOS. It checks the screen, sound, Wi-Fi, Bluetooth, memory, and storage, shows the phone's hardware details, benchmarks it, and produces a report to share.
+A phone testing app for repair technicians and testers, for Android and iOS. It checks the screen, sound, Wi-Fi, Bluetooth, memory, storage, and battery, shows the phone's hardware details and live readings, benchmarks it, and produces a report to share.
 
 ## Run it
 

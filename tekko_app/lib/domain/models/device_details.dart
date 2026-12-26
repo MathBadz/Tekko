@@ -1,6 +1,8 @@
 // The deeper facts shown on the phone details page. A null means the phone
 // does not provide that reading.
 
+import '../format.dart';
+
 class CpuCore {
   const CpuCore({
     this.minKhz,
@@ -12,13 +14,17 @@ class CpuCore {
   });
 
   factory CpuCore.fromMap(Map<Object?, Object?> map) => CpuCore(
-    minKhz: map['minKhz'] as int?,
-    maxKhz: map['maxKhz'] as int?,
-    currentKhz: map['currentKhz'] as int?,
+    minKhz: _speed(map['minKhz']),
+    maxKhz: _speed(map['maxKhz']),
+    currentKhz: _speed(map['currentKhz']),
     governor: map['governor'] as String?,
     implementer: map['implementer'] as int?,
     part: map['part'] as int?,
   );
+
+  /// Some phones answer with figures no processor could run at.
+  static int? _speed(Object? khz) =>
+      khz is int && khz >= lowestRealKhz ? khz : null;
 
   final int? minKhz;
   final int? maxKhz;

@@ -40,6 +40,10 @@ final class PlatformBridge {
       result(device.conditions())
     case "device.details":
       result(device.details())
+    case "device.battery":
+      result(device.battery())
+    case "device.live":
+      throw UnsupportedHardwareError(message: "iPhone does not let apps read live load figures.")
     case "device.keepAwake":
       UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
       result(nil)

@@ -66,7 +66,7 @@ class DetailsHandler(private val activity: Activity) {
             activity.windowManager.defaultDisplay
         }
 
-    private fun cpuCores(): List<Map<String, Any?>> {
+    fun cpuCores(): List<Map<String, Any?>> {
         // "0-7" on an eight-core phone. Cores that are asleep are still listed.
         val last = read("/sys/devices/system/cpu/possible")?.substringAfterLast('-')?.toIntOrNull()
             ?: (Runtime.getRuntime().availableProcessors() - 1)

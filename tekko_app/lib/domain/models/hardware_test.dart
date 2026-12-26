@@ -4,7 +4,8 @@ enum TestGroup {
   screen('Screen'),
   sound('Sound'),
   wireless('Wi-Fi and Bluetooth'),
-  hardware('Memory and storage');
+  hardware('Memory and storage'),
+  power('Power');
 
   const TestGroup(this.label);
 
@@ -28,7 +29,8 @@ enum HardwareTest {
   wifi(TestGroup.wireless, 'Wi-Fi', 'Signal, latency, and loss'),
   bluetooth(TestGroup.wireless, 'Bluetooth', 'Radio and nearby devices'),
   ram(TestGroup.hardware, 'RAM', 'Writes patterns and reads them back'),
-  storage(TestGroup.hardware, 'Storage', 'Saves data and checks every byte');
+  storage(TestGroup.hardware, 'Storage', 'Saves data and checks every byte'),
+  battery(TestGroup.power, 'Battery', 'Health, drain, and heat under load');
 
   const HardwareTest(this.group, this.label, this.summary);
 

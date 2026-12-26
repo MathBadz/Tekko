@@ -19,6 +19,8 @@ class PlatformBridge(activity: Activity, messenger: BinaryMessenger) :
     private val mainThread = Handler(Looper.getMainLooper())
     private val device = DeviceHandler(activity)
     private val details = DetailsHandler(activity)
+    private val battery = BatteryHandler(activity)
+    private val live = LiveHandler(activity, device, details)
     private val permissions = PermissionHandler(activity)
     private val audio = AudioHandler(activity)
     private val wifi = WifiHandler(activity, mainThread)
@@ -34,6 +36,8 @@ class PlatformBridge(activity: Activity, messenger: BinaryMessenger) :
                 "device.info" -> result.success(device.info())
                 "device.conditions" -> result.success(device.conditions())
                 "device.details" -> result.success(details.details())
+                "device.battery" -> result.success(battery.battery())
+                "device.live" -> result.success(live.live())
                 "device.keepAwake" -> result.success(device.keepAwake(call.arguments as Boolean))
                 "device.preferFastestDisplay" ->
                     result.success(device.preferFastestDisplay(call.arguments as Boolean))

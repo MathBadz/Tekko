@@ -82,7 +82,7 @@ h3 { font-size: 1.25rem; font-stretch: 116%; font-weight: 650; line-height: 1.2;
 
 .hero-copy { max-width: 42rem; margin-block: auto; padding-block: 3rem; }
 .lead { max-width: 33rem; margin-top: 1.5rem; font-size: 1.1875rem; color: #e4e6e0; }
-.actions { margin-top: 2rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
 .button {
   display: inline-block;
   padding: .95rem 1.6rem;

@@ -1,0 +1,4 @@
+# Purpose: keep machine-specific and deployment files out of the repository.
+.DS_Store
+Thumbs.db
+.vercel/

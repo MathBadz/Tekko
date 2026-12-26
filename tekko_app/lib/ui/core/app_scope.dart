@@ -1,0 +1,34 @@
+// Gives screens access to the services created at start-up.
+
+import 'package:flutter/widgets.dart';
+
+import '../../data/repositories/check_repository.dart';
+import '../../data/services/compute_benchmark.dart';
+import '../../data/services/latency_service.dart';
+import '../../data/services/platform_service.dart';
+import '../../data/services/storage_benchmark.dart';
+
+class AppScope extends InheritedWidget {
+  const AppScope({
+    super.key,
+    required this.platform,
+    required this.checks,
+    this.latency = const LatencyService(),
+    this.compute = const ComputeBenchmark(),
+    this.storage = const StorageBenchmark(),
+    required super.child,
+  });
+
+  final PlatformService platform;
+  final CheckRepository checks;
+  final LatencyService latency;
+  final ComputeBenchmark compute;
+  final StorageBenchmark storage;
+
+  static AppScope of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!;
+
+  // Services never change while the app runs.
+  @override
+  bool updateShouldNotify(AppScope oldWidget) => false;
+}

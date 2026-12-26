@@ -1,0 +1,168 @@
+// A phone made of plain Dart, for tests that must not touch real hardware.
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:tekko_app/data/services/latency_service.dart';
+import 'package:tekko_app/data/services/platform_service.dart';
+import 'package:tekko_app/domain/audio/tone_generator.dart';
+import 'package:tekko_app/domain/models/device_info.dart';
+import 'package:tekko_app/domain/models/wireless.dart';
+
+class FakeLatency implements LatencyService {
+  const FakeLatency();
+
+  @override
+  Future<LatencyReading> measureInternet({
+    required bool Function() isCancelled,
+  }) async =>
+      LatencyReading.fromSamples([18, 19, 17, 18, 22, 18, 17, 19, 18, 18]);
+
+  @override
+  Future<LatencyReading> measureRouter(
+    String gateway, {
+    required bool Function() isCancelled,
+  }) async => LatencyReading.fromSamples([3, 2, 3, 3, 4, 3, 2, 3, 3, 3]);
+}
+
+class FakePlatform implements PlatformService {
+  FakePlatform({Directory? directory})
+    : directory = directory ?? Directory.systemTemp.createTempSync('tekko');
+
+  final Directory directory;
+  final calls = <String>[];
+  PermissionState permission = PermissionState.granted;
+
+  /// When true, the microphone hears whatever the speaker plays.
+  bool hearsSpeaker = true;
+  String? sharedText;
+  Int16List _played = Int16List(0);
+  DateTime? _recordingStarted;
+  DateTime? _playStarted;
+
+  @override
+  Future<DeviceInfo> deviceInfo() async => DeviceInfo(
+    manufacturer: 'Google',
+    model: 'Pixel 8',
+    osName: 'Android',
+    osVersion: '16',
+    cores: 2,
+    filesDirectory: directory.path,
+    cacheDirectory: directory.path,
+    ramBytes: 8000000000,
+    storageTotalBytes: 128000000000,
+    maxRefreshRate: 120,
+  );
+
+  @override
+  Future<DeviceConditions> conditions() async => const DeviceConditions(
+    batteryPercent: 76,
+    thermalLevel: ThermalLevel.normal,
+    batteryCelsius: 29.5,
+  );
+
+  @override
+  Future<PermissionState> requestPermission(AppPermission permission) async {
+    calls.add('permission.${permission.name}');
+    return this.permission;
+  }
+
+  @override
+  Future<void> playAudio(
+    Int16List samples, {
+    required int sampleRate,
+    required int channels,
+    AudioRoute route = AudioRoute.speaker,
+  }) async {
+    calls.add('play.${route.name}');
+    _playStarted = DateTime.now();
+    _played = samples;
+  }
+
+  @override
+  Future<void> startRecording() async {
+    calls.add('startRecording');
+    _recordingStarted = DateTime.now();
+  }
+
+  @override
+  Future<Recording> stopRecording() async {
+    calls.add('stopRecording');
+    final started = _recordingStarted!;
+    int samplesFor(Duration time) =>
+        time.inMicroseconds * toneSampleRate ~/ 1000000;
+    final heard = Int16List(samplesFor(DateTime.now().difference(started)));
+    if (hearsSpeaker && _playStarted != null) {
+      final offset = samplesFor(_playStarted!.difference(started));
+      for (var i = 0; i * 2 < _played.length; i++) {
+        if (offset + i < heard.length) heard[offset + i] = _played[i * 2] ~/ 8;
+      }
+    }
+    return Recording(heard, toneSampleRate);
+  }
+
+  @override
+  Future<double> recordingLevel() async => -20;
+
+  @override
+  Future<WifiStatus> wifiStatus() async => const WifiStatus(
+    isEnabled: true,
+    isConnected: true,
+    ssid: 'Bench 5G',
+    signalDbm: -48,
+    linkSpeedMbps: 866,
+    frequencyMhz: 5180,
+    standard: 'Wi-Fi 6',
+    gateway: '192.168.1.1',
+  );
+
+  @override
+  Future<List<WifiNetwork>> scanWifi() async => const [
+    WifiNetwork(ssid: 'Cafe', signalDbm: -71, frequencyMhz: 2437),
+    WifiNetwork(ssid: 'Bench 5G', signalDbm: -48, frequencyMhz: 5180),
+  ].toList();
+
+  @override
+  Future<BluetoothStatus> bluetoothStatus() async => const BluetoothStatus(
+    isSupported: true,
+    isEnabled: true,
+    pairedCount: 2,
+    supports2M: true,
+    supportsLongRange: false,
+  );
+
+  @override
+  Future<List<BluetoothDevice>> bluetoothDevices() async => const [
+    BluetoothDevice(id: 'b', signalDbm: -80),
+    BluetoothDevice(id: 'a', signalDbm: -52, name: 'Earbuds'),
+  ].toList();
+
+  @override
+  Future<void> shareText(String text) async => sharedText = text;
+
+  @override
+  Future<void> keepAwake({required bool enabled}) async =>
+      calls.add('keepAwake.$enabled');
+
+  @override
+  Future<void> openSettings() async => calls.add('openSettings');
+
+  @override
+  Future<void> preferFastestDisplay({required bool enabled}) async {}
+
+  @override
+  Future<void> claimScreenEdges({required bool enabled}) async =>
+      calls.add('claimScreenEdges.$enabled');
+
+  @override
+  Future<void> startBluetoothScan() async => calls.add('startScan');
+
+  @override
+  Future<void> stopBluetoothScan() async => calls.add('stopScan');
+
+  @override
+  Future<void> stopAudio() async => calls.add('stopAudio');
+
+  @override
+  Future<void> vibrate(Duration duration) async => calls.add('vibrate');
+}

@@ -3,155 +3,195 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tekko: phone testing for repair technicians</title>
-  <meta name="description" content="Test a phone's screen, sound, Wi-Fi, and Bluetooth, benchmark it, and share the report. Built for repair technicians and testers.">
-  <meta name="theme-color" content="#17181a">
-  <meta property="og:title" content="Tekko: phone testing for repair technicians">
-  <meta property="og:description" content="Know what is broken before you open it.">
+  <title>Tekko: know what’s broken before you open it</title>
+  <meta name="description" content="An Android app that tests a phone’s screen, sound, wireless, memory, storage and heat, then writes the report.">
+  <meta name="theme-color" content="#e5e9df">
+  <meta property="og:title" content="Tekko: know what’s broken before you open it">
+  <meta property="og:description" content="Phone testing for repair technicians.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/phone.css">
+  <script type="module" src="/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="hero">
-    <canvas class="hero-grid" aria-hidden="true"></canvas>
-    <div class="wrap hero-inner">
-      <nav class="nav" aria-label="Main">
-        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Tekko</a>
-        <ul>
-          <li><a href="#tests">Tests</a></li>
-          <li><a href="#benchmark">Benchmark</a></li>
-          <li><a href="#limits">Limits</a></li>
-        </ul>
-      </nav>
-      <div class="hero-copy">
-        <h1>Know what’s broken before you open it</h1>
-        <p class="lead">Tekko checks a phone’s screen, sound, Wi-Fi, and Bluetooth, then measures its speed and how it copes with heat. You get one report to show the customer.</p>
-        <p class="actions">
-          <a class="button" href="https://github.com/MathBadz/Tekko/releases/latest/download/tekko.apk">Download for Android</a>
-          <a href="#tests">See the tests</a>
-        </p>
-        <p class="status">Early version for 64-bit phones with Android 7 or later. It is not from the Play Store, so your phone asks you to allow the install. Not available for iPhone yet.</p>
-      </div>
-      <p class="hero-readout"><span>This background is the touch test. Drag across it.</span> <output class="hero-count"></output></p>
-    </div>
-    <img class="hero-phone" src="/images/home.webp" width="540" height="1200" alt="Tekko’s start screen, listing the phone’s details and its screen and sound tests" fetchpriority="high">
+  <header class="nav wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Tekko</a>
+    <a class="nav-link" href="#download">Download</a>
   </header>
 
   <main id="main">
-    <section class="wrap section tests" id="tests">
-      <h2>Eleven tests, one pass through the phone</h2>
-      <p class="intro">Run them in order as a full check, or open only the one you need. Where the phone can judge itself, it does. Where it takes eyes or ears, Tekko asks you.</p>
-      <div class="test-groups">
-        <section>
-          <h3>Screen</h3>
-          <dl>
-            <div><dt>Pixels and colour</dt><dd>Eight full-screen patterns for dead pixels, burn-in, and tint</dd></div>
-            <div><dt>Touch coverage</dt><dd>Passes once every square has been touched</dd></div>
-            <div><dt>Multi-touch</dt><dd>Tracks each finger and the most seen at once</dd></div>
-            <div><dt>Refresh rate</dt><dd>Timed from real frames, not read from a spec sheet</dd></div>
-          </dl>
-        </section>
-        <section>
-          <h3>Sound</h3>
-          <dl>
-            <div><dt>Speakers</dt><dd>Left, right, and a sweep that brings out buzzing</dd></div>
-            <div><dt>Earpiece</dt><dd>A tone sent only to the call speaker</dd></div>
-            <div><dt>Microphone</dt><dd>Records four seconds and plays it back</dd></div>
-            <div><dt>Speaker to mic loop</dt><dd>Plays three tones and listens for them itself</dd></div>
-            <div><dt>Vibration</dt><dd>One long pulse to feel for a loose motor</dd></div>
-          </dl>
-        </section>
-        <section>
-          <h3>Wireless</h3>
-          <dl>
-            <div><dt>Wi-Fi</dt><dd>Signal, link speed, response time, and failed attempts</dd></div>
-            <div><dt>Bluetooth</dt><dd>Radio features and a live scan of nearby devices</dd></div>
-          </dl>
-        </section>
-      </div>
-    </section>
+    <section class="teardown wrap" aria-label="What Tekko tests">
+      <div class="stage">
+        <div class="scene" aria-hidden="true">
+          <div class="floor-shadow"></div>
+          <div class="phone">
+            <div class="layer back" data-slices="9">
+              <div class="face">
+                <svg class="art" viewBox="0 0 200 420">
+                  <rect width="200" height="420" rx="32" fill="#33373e"/>
+                  <rect x="9" y="9" width="182" height="402" rx="25" fill="#272a30"/>
+                  <rect x="22" y="22" width="68" height="98" rx="20" fill="#111215"/>
+                  <g fill="#07080a" stroke="#50565f" stroke-width="4">
+                    <circle cx="56" cy="50" r="17"/>
+                    <circle cx="56" cy="93" r="17"/>
+                  </g>
+                  <g fill="none" stroke="#9a7440" stroke-width="3">
+                    <circle cx="100" cy="246" r="60"/>
+                    <circle cx="100" cy="246" r="53"/>
+                    <circle cx="100" cy="246" r="46"/>
+                    <circle cx="100" cy="246" r="39"/>
+                  </g>
+                  <g fill="#c4cabc">
+                    <rect x="84" y="230" width="9" height="9" rx="2"/>
+                    <rect x="95.5" y="230" width="9" height="9" rx="2"/>
+                    <rect x="107" y="230" width="9" height="9" rx="2"/>
+                    <rect x="95.5" y="253" width="9" height="9" rx="2"/>
+                  </g>
+                  <rect x="95.5" y="241.5" width="9" height="9" rx="2" fill="#c6f24e"/>
+                </svg>
+              </div>
+            </div>
 
-    <section class="section pixel" aria-labelledby="pixel-title">
-      <div class="wrap pixel-inner">
-        <div>
-          <h2 id="pixel-title">One white screen isn’t enough</h2>
-          <p>Two pixels in this panel are faulty. White shows one and hides the other. Change the colour and watch them swap.</p>
-          <div class="swatches" role="group" aria-label="Test colour">
-            <button type="button" data-color="white" aria-pressed="true">White</button>
-            <button type="button" data-color="black" aria-pressed="false">Black</button>
-            <button type="button" data-color="red" aria-pressed="false">Red</button>
-            <button type="button" data-color="green" aria-pressed="false">Green</button>
-            <button type="button" data-color="blue" aria-pressed="false">Blue</button>
+            <div class="layer board" data-slices="4">
+              <div class="face">
+                <svg class="art" viewBox="0 0 200 420">
+                  <rect width="200" height="420" rx="32" fill="#17181c"/>
+                  <path d="M16 34a10 10 0 0 1 10-10h148a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H104a10 10 0 0 1-10-10v-2H26a10 10 0 0 1-10-10z" fill="#232d1d"/>
+                  <path class="trace" d="M24 118h38l14-10h22M172 74v36l-16 16h-38M24 34h30l10 10M100 34h28l8 8M140 96h36M24 96h8"/>
+
+                  <rect class="part part-sound part-earpiece" x="74" y="9" width="52" height="11" rx="5.5"/>
+                  <path class="antenna" d="M9 110V40C9 22 22 9 40 9h20M191 110V40c0-18-13-31-31-31h-20"/>
+
+                  <rect class="chip" x="32" y="40" width="62" height="62" rx="9"/>
+                  <g>
+                    <rect class="core c1" x="39" y="48" width="10" height="21" rx="2"/>
+                    <rect class="core c2" x="52" y="48" width="10" height="21" rx="2"/>
+                    <rect class="core c3" x="65" y="48" width="10" height="21" rx="2"/>
+                    <rect class="core c4" x="78" y="48" width="10" height="21" rx="2"/>
+                    <rect class="core c5" x="39" y="73" width="10" height="21" rx="2"/>
+                    <rect class="core c6" x="52" y="73" width="10" height="21" rx="2"/>
+                    <rect class="core c7" x="65" y="73" width="10" height="21" rx="2"/>
+                    <rect class="core c8" x="78" y="73" width="10" height="21" rx="2"/>
+                  </g>
+                  <rect class="chip" x="104" y="40" width="28" height="48" rx="5"/>
+                  <rect class="fill fill-up" x="108" y="44" width="20" height="40" rx="2"/>
+                  <rect class="chip" x="104" y="96" width="70" height="30" rx="5"/>
+                  <rect class="fill fill-across" x="108" y="100" width="62" height="22" rx="2"/>
+
+                  <rect class="part part-signal" x="142" y="42" width="30" height="30" rx="6"/>
+
+                  <rect x="72" y="154" width="56" height="14" rx="4" fill="#4a4f57"/>
+                  <rect x="24" y="164" width="152" height="170" rx="16" fill="#2c3037"/>
+                  <path d="M92 249h16M100 241v16" stroke="#6b717a" stroke-width="4" stroke-linecap="round"/>
+
+                  <rect x="16" y="344" width="168" height="62" rx="12" fill="#232d1d"/>
+                  <rect class="part part-sound" x="28" y="355" width="56" height="39" rx="9"/>
+                  <path d="M40 366h32M40 374.5h32M40 383h32" stroke="#17181c" stroke-width="3" stroke-linecap="round"/>
+                  <circle class="part part-sound" cx="106" cy="383" r="8"/>
+                  <rect class="part part-sound" x="126" y="357" width="46" height="20" rx="10"/>
+                  <rect x="86" y="409" width="30" height="7" rx="3" fill="#4a4f57"/>
+
+                  <g class="sound-waves">
+                    <circle class="wave" cx="56" cy="374" r="40"/>
+                    <circle class="wave wave-late" cx="56" cy="374" r="40"/>
+                    <circle class="wave wave-later" cx="56" cy="374" r="40"/>
+                  </g>
+                  <g class="signal-waves">
+                    <circle class="wave" cx="157" cy="57" r="56"/>
+                    <circle class="wave wave-late" cx="157" cy="57" r="56"/>
+                    <circle class="wave wave-later" cx="157" cy="57" r="56"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="layer display" data-slices="3">
+              <div class="face">
+                <img src="/images/home.webp" width="540" height="1140" alt="" fetchpriority="high">
+                <span class="punch-hole"></span>
+              </div>
+            </div>
+
+            <div class="layer glass" data-slices="2">
+              <div class="face">
+                <div class="touch-grid"></div>
+              </div>
+            </div>
           </div>
-          <p class="pixel-note" role="status"></p>
         </div>
-        <div class="panel" aria-hidden="true"><i class="fault dead-green"></i><i class="fault stuck-red"></i></div>
+
+        <div class="checks" aria-hidden="true" hidden>
+          <ol class="squares"></ol>
+          <p class="tally"></p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <h1>Know what’s broken before you open it</h1>
+          <p class="lead">Tekko tests an Android phone and writes the report.</p>
+          <p class="actions">
+            <a class="button" href="https://github.com/MathBadz/Tekko/releases/latest/download/tekko.apk">Download for Android</a>
+            <a class="quiet-link" href="#screen">Look inside</a>
+          </p>
+        </div>
+        <div class="step" id="screen">
+          <h2>Screen</h2>
+          <p class="lead">Dead pixels, touch, multi-touch and refresh rate.</p>
+        </div>
+        <div class="step">
+          <h2>Sound</h2>
+          <p class="lead">Speakers, earpiece, microphone and vibration.</p>
+        </div>
+        <div class="step">
+          <h2>Wi-Fi and Bluetooth</h2>
+          <p class="lead">Signal strength, response time and nearby devices.</p>
+        </div>
+        <div class="step">
+          <h2>Inside</h2>
+          <p class="lead">RAM and storage checks, a speed score and a heat test.</p>
+        </div>
       </div>
     </section>
 
-    <section class="wrap section benchmark" id="benchmark">
-      <div class="benchmark-head">
-        <h2>A fast phone can still be a hot phone</h2>
-        <p class="intro">Most benchmarks finish before a phone warms up. Tekko’s heat test keeps every core busy for 3, 10, or 20 minutes and reports the slowest stretch as a share of the fastest.</p>
-      </div>
-      <figure>
-        <svg viewBox="0 0 900 330" role="img" aria-labelledby="chart-title chart-desc">
-          <title id="chart-title">Speed during a ten-minute heat test</title>
-          <desc id="chart-desc">An illustration. Two phones start at the same speed. One stays above 93 percent. The other falls to about 61 percent within five minutes.</desc>
-          <g class="grid"><path d="M56 40H880M56 160H880M56 280H880"/></g>
-          <g class="axis"><text class="side" x="0" y="45">100%</text><text class="side" x="0" y="165">50%</text><text class="side" x="0" y="285">0%</text><text x="56" y="315">Start</text><text x="880" y="315" text-anchor="end">10 min</text></g>
-          <path class="line steady" d="M56 40L138 42L221 45L303 49L386 52L468 54L550 55L633 56L715 56L798 57L880 57"/>
-          <path class="line slowing" d="M56 40L138 43L221 58L262 88L303 116L386 128L468 132L550 131L633 133L715 134L798 133L880 134"/>
-          <text class="label steady" x="880" y="88" text-anchor="end">Healthy cooling, 93% stable</text>
-          <text class="label slowing" x="880" y="165" text-anchor="end">Poor thermal contact, 61% stable</text>
-        </svg>
-        <figcaption>Illustration of two typical patterns, not measurements of real phones.</figcaption>
-      </figure>
-      <div class="method">
-        <h3>What goes into the score</h3>
-        <table>
-          <thead><tr><th scope="col">Part</th><th scope="col">What it runs</th><th scope="col">Weight</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Single core</th><td>Hashing, compression, route finding, text, physics, matrix maths, image blur</td><td>25%</td></tr>
-            <tr><th scope="row">All cores</th><td>The same seven jobs on every core at once</td><td>25%</td></tr>
-            <tr><th scope="row">Storage</th><td>Large and small reads and writes, with the system’s file cache bypassed</td><td>20%</td></tr>
-            <tr><th scope="row">Memory</th><td>Copy speed and access delay</td><td>15%</td></tr>
-            <tr><th scope="row">Rendering</th><td>A fixed moving 2D scene, scored on its slow frames</td><td>15%</td></tr>
-          </tbody>
-        </table>
-        <p>Every speed measurement is repeated and shown with its variation, so you can tell a slow phone from an unsteady reading. Android and iPhone run the same processor code.</p>
+    <section class="report" aria-labelledby="report-title">
+      <div class="wrap">
+        <h2 id="report-title">One report to show the customer</h2>
+        <p class="lead">If the phone won’t give a reading, Tekko says “Not&nbsp;available” instead of guessing.</p>
+        <div class="screens">
+          <figure class="screen screen-left">
+            <img src="/images/tests.webp" width="540" height="1140" alt="Tests marked Pass in green, and the earpiece marked Fail in red" loading="lazy">
+            <figcaption>Pass or fail at a glance</figcaption>
+          </figure>
+          <figure class="screen screen-middle">
+            <img src="/images/report.webp" width="540" height="1140" alt="A report headed “1 fault found” with each result listed" loading="lazy">
+            <figcaption>Shared from the phone</figcaption>
+          </figure>
+          <figure class="screen screen-right">
+            <img src="/images/details.webp" width="540" height="1140" alt="Phone details showing the chip, its cores and their speeds" loading="lazy">
+            <figcaption>Chip, memory, battery and more</figcaption>
+          </figure>
+        </div>
+        <p class="note">Screens show demo data</p>
       </div>
     </section>
 
-    <section class="wrap section limits" id="limits">
-      <h2>What no app can tell you</h2>
-      <p class="intro">Android and iOS keep some readings from every app. Tekko shows “Not available” instead of guessing.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Platform limits">
-        <table>
-          <thead><tr><th scope="col">Reading</th><th scope="col">Android</th><th scope="col">iPhone</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Wi-Fi signal strength</th><td>Yes</td><td>Not available</td></tr>
-            <tr><th scope="row">List of nearby <span class="nowrap">Wi-Fi</span> networks</th><td>Yes, four scans every two minutes</td><td>Not available</td></tr>
-            <tr><th scope="row">Nearby Bluetooth devices</th><td>Yes</td><td>Yes</td></tr>
-            <tr><th scope="row">Heat level</th><td>Yes, Android 10 and later</td><td>Yes</td></tr>
-            <tr><th scope="row">Battery temperature</th><td>Yes</td><td>Not available</td></tr>
-          </tbody>
-        </table>
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title">Test the next phone</h2>
+        <p><a class="button" href="https://github.com/MathBadz/Tekko/releases/latest/download/tekko.apk">Download for Android</a></p>
+        <p>Android 7 or later, 64-bit, 7.7 MB. An early version from outside the Play Store, so your phone asks you to allow the install. No iPhone version yet.</p>
+        <p>No account and no ads. Reports stay on the phone. The Wi-Fi test times connections to 1.1.1.1.</p>
+        <p class="links">
+          <a href="https://github.com/MathBadz/Tekko">Source on GitHub</a>
+          <a href="https://github.com/MathBadz/Tekko/blob/main/tekko_app/docs/BENCHMARK_METHODOLOGY.md">How scores work</a>
+        </p>
       </div>
     </section>
   </main>
-
-  <footer>
-    <div class="wrap footer-inner">
-      <h2>The phone’s data stays on the phone</h2>
-      <p>No account, no ads, and no server. Reports are saved on the device, and one leaves only when you share it. Recordings are never saved. The <span class="nowrap">Wi-Fi</span> test times a few connections to a public address, 1.1.1.1, and sends nothing about you or the phone.</p>
-      <p class="small">Tekko is in development for Android and iPhone.</p>
-    </div>
-  </footer>
-  <script src="/main.js" defer></script>
 </body>
 </html>

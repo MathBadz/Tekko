@@ -1,0 +1,124 @@
+/* The 3D phone: four layers that come apart, and what each step lights up. */
+
+.scene {
+  --unit: min(1.4vh, 1.1vw, 14px);
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  perspective: 1800px;
+}
+
+.floor-shadow {
+  position: absolute;
+  bottom: 4%;
+  width: calc(var(--unit) * 30);
+  height: calc(var(--unit) * 5);
+  background: radial-gradient(closest-side, rgb(22 27 18 / .24), transparent);
+}
+
+/* The script moves these numbers between 0 and 1, or -1 and 1 for tilt. */
+.phone {
+  --open: 0;
+  --focus: 0;
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --inside: 0;
+  position: relative;
+  width: 20em;
+  height: 42em;
+  font-size: var(--unit);
+  transform-style: preserve-3d;
+  transform:
+    translateY(calc(var(--open) * (1 - var(--focus)) * 1.5em))
+    rotateX(calc(6deg + var(--open) * 53deg - var(--focus) * 29deg - var(--tilt-y) * 7deg))
+    rotateY(calc((1 - var(--open)) * -24deg + var(--tilt-x) * 10deg))
+    rotateZ(calc(3deg - var(--open) * 39deg + var(--focus) * 28deg))
+    scale(calc(1 - var(--open) * .2 + var(--focus) * .22));
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.2em;
+  transform-style: preserve-3d;
+  transform: translateZ(calc((var(--closed) + var(--spread) * var(--open) + var(--lift, 0) * var(--focus)) * 1em));
+}
+
+.back { --closed: -1.55; --spread: -15.5; --edge: #3d424a; }
+.board { --closed: -.7; --spread: -5.5; --edge: #101114; }
+.display { --closed: 0; --spread: 6.5; --lift: 14; --edge: #08090b; }
+.glass { --closed: .2; --spread: 18.5; --lift: 14; --edge: rgb(94 120 128 / .22); }
+
+.face, .slice { position: absolute; inset: 0; border-radius: inherit; }
+.face { overflow: hidden; }
+.slice { background: var(--edge); transform: translateZ(calc(var(--depth) * -.12em)); }
+
+/* The screen layers lift away so the board can be read. */
+.display > *, .glass > * { opacity: calc(1 - var(--focus)); }
+
+.art { width: 100%; height: 100%; }
+
+.display .face { background: #08090b; padding: .45em; }
+.display img { width: 100%; height: 100%; border-radius: 2.75em; object-fit: cover; }
+.punch-hole { position: absolute; top: 1.15em; left: calc(50% - .45em); width: .9em; height: .9em; border-radius: 50%; background: #000; }
+
+.glass .face {
+  border: .14em solid rgb(70 95 105 / calc(.18 + var(--open) * .3));
+  background: linear-gradient(115deg,
+    rgb(255 255 255 / calc(.05 + var(--open) * .18)) 0%,
+    rgb(130 170 185 / calc(var(--open) * .16)) 38%,
+    rgb(130 170 185 / calc(var(--open) * .1)) 70%,
+    rgb(255 255 255 / calc(.03 + var(--open) * .14)) 100%);
+}
+
+.touch-grid { display: grid; grid-template: repeat(13, 1fr) / repeat(6, 1fr); gap: .25em; height: 100%; padding: .8em; }
+.touch-grid span { border-radius: .6em; }
+.touch-grid span.swept, .touch-grid span.painted { background: var(--lime); opacity: .62; }
+
+/* Board parts stay grey until their step. */
+.part, .core { fill: #575d66; transition: fill .25s var(--ease); }
+.chip { fill: #0b0c0e; stroke: #3b4048; stroke-width: 2; }
+.trace { fill: none; stroke: #4c6130; stroke-width: 2; }
+.antenna { fill: none; stroke: #575d66; stroke-width: 5; stroke-linecap: round; transition: stroke .25s var(--ease); }
+.fill { fill: var(--lime); transform-box: fill-box; }
+.fill-up { transform: scaleY(var(--inside)); transform-origin: bottom; }
+.fill-across { transform: scaleX(var(--inside)); transform-origin: left; }
+.wave { fill: none; stroke: var(--lime); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+.phone[data-step="sound"] .part-sound,
+.phone[data-step="signal"] .part-signal { fill: var(--lime); }
+.phone[data-step="sound"] .part-earpiece { fill: var(--fail); }
+.phone[data-step="signal"] .antenna { stroke: var(--lime); }
+
+.phone[data-step="sound"] .sound-waves .wave,
+.phone[data-step="signal"] .signal-waves .wave { animation: ripple 1.8s ease-out var(--delay, 0s) infinite; }
+.wave-late { --delay: .6s; }
+.wave-later { --delay: 1.2s; }
+
+.phone[data-step="inside"] .core { animation: busy 1.1s steps(1, end) var(--delay) infinite; }
+.c2, .c7 { --delay: -.2s; }
+.c3, .c6 { --delay: -.4s; }
+.c4, .c5 { --delay: -.6s; }
+.c1, .c8 { --delay: -.8s; }
+
+@keyframes ripple {
+  from { opacity: .9; transform: scale(.35); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes busy {
+  0% { fill: var(--lime); }
+  55% { fill: #575d66; }
+}
+
+@media (max-width: 52rem) {
+  .scene { --unit: min(.74svh, 2.15vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone .wave, .phone .core { animation: none !important; }
+  .phone[data-step="inside"] .core { fill: var(--lime); }
+}

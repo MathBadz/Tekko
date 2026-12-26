@@ -15,7 +15,7 @@ How Tekko measures speed, how readings become scores, and what the numbers canno
 | Part | Weight | Method | Samples |
 | --- | --- | --- | --- |
 | Single core | 25% | Seven workloads in one isolate | 5 × 200 ms each |
-| All cores | 25% | The same seven, one isolate per core, started together, rates added up | 5 × 200 ms each |
+| All cores | 25% | The same seven, one isolate per core up to eight, started together, rates added up | 5 × 200 ms each |
 | Storage | 20% | 128 MB file: large reads and writes (1 MB), random reads (4 KB), saved writes (4 KB) | 3 each |
 | Memory | 15% | 64 MB copy, and access delay from a random pointer chain over 32 MB | 5 each |
 | Rendering | 15% | A fixed moving 2D scene for 6 s after 1 s of warm-up | 5 groups of frames |
@@ -46,7 +46,7 @@ dart compile exe tool/measure_references.dart -o measure_references.exe
 
 ## Heat test
 
-Every core works for 3, 10, or 20 minutes in 10-second loops.
+Every core, up to eight, works for 3, 10, or 20 minutes in 10-second loops. Eight is the most the runtime runs side by side. Each worker rests for 1 ms after every 100 ms of work so the screen can respond; without that rest, a phone with eight or more cores froze.
 
 **Stability = slowest loop ÷ fastest loop × 100**, the same definition 3DMark uses for its stress tests. Tekko describes 90% or more as holding speed, and under 75% as slowing down a lot. Those two limits are this project's guidance, not an industry standard. Compare a phone with the same model, or with itself before a repair.
 

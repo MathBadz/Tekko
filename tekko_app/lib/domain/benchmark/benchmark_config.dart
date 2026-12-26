@@ -40,6 +40,15 @@ abstract final class BenchmarkConfig {
   static const renderingSamples = 5;
   static const renderingPercentile = 0.9;
 
+  /// The runtime runs at most this many isolates at once. Extra workers would
+  /// wait for a place instead of working side by side.
+  static const maxWorkers = 8;
+
+  /// A heat test worker reports and rests after each turn. The rest is what
+  /// lets the screen run while every place is taken.
+  static const sustainedTurn = Duration(milliseconds: 100);
+  static const sustainedRest = Duration(milliseconds: 1);
+
   static const sustainedLoop = Duration(seconds: 10);
   static const sustainedChoices = [
     Duration(minutes: 3),

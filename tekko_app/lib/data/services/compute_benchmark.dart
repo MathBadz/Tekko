@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import '../../domain/benchmark/benchmark_config.dart';
 import '../../domain/benchmark/cpu_workloads.dart';
@@ -29,7 +30,7 @@ class ComputeBenchmark {
     required int workers,
   }) async {
     final streams = [
-      for (var i = 0; i < workers; i++)
+      for (var i = 0; i < math.min(workers, BenchmarkConfig.maxWorkers); i++)
         StreamIterator(runWorker(_cpuEntry(workload), token)),
     ];
     try {
@@ -137,7 +138,8 @@ class ComputeBenchmark {
     results.send(MemorySamples(copySamples, latencySamples, sink));
   }
 
-  /// Keeps every core busy and reports completed runs per second once per loop.
+  /// Keeps the processor busy and reports completed runs per second once per
+  /// loop.
   Stream<double> runSustained(
     Duration length,
     CancelToken token, {
@@ -149,7 +151,7 @@ class ComputeBenchmark {
     Object? failure;
     final work = CancelToken();
     final subscriptions = [
-      for (var i = 0; i < workers; i++)
+      for (var i = 0; i < math.min(workers, BenchmarkConfig.maxWorkers); i++)
         runWorker(_sustainedWorker, work).listen(
           (runs) => completed += runs! as int,
           onError: (Object error) => failure ??= error,
@@ -171,18 +173,19 @@ class ComputeBenchmark {
     }
   }
 
-  static void _sustainedWorker(SendPort results) {
-    // A few messages a second keeps the bookkeeping cost out of the result.
-    const reportEvery = Duration(milliseconds: 250);
+  static Future<void> _sustainedWorker(SendPort results) async {
     while (true) {
       final watch = Stopwatch()..start();
       var runs = 0;
-      while (watch.elapsed < reportEvery) {
+      while (watch.elapsed < BenchmarkConfig.sustainedTurn) {
         CpuWorkload.hashing.runOnce();
         CpuWorkload.physics.runOnce();
         runs++;
       }
       results.send(runs);
+      // Never shorten this to zero: a zero wait resumes at once, so the worker
+      // never goes idle and the screen never gets its turn.
+      await Future<void>.delayed(BenchmarkConfig.sustainedRest);
     }
   }
 }

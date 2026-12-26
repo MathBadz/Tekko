@@ -110,7 +110,7 @@ class _IdleView extends StatelessWidget {
         ),
         const SectionTitle('Heat test'),
         Text(
-          'Keeps every core busy for several minutes to show whether the phone '
+          'Keeps the processor busy for several minutes to show if the phone '
           'slows down as it warms up. Useful after replacing a battery, a back '
           'cover, or thermal paste.',
           style: context.type.bodyMedium,

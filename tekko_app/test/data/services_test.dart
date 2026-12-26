@@ -51,6 +51,25 @@ void main() {
       expect(done, throwsA(isA<BenchmarkCancelled>()));
     });
 
+    // The runtime runs only so many isolates at once. Workers that never pause
+    // take every place, and the screen stops until Android closes the app. A
+    // frozen program cannot time out, so that fault shows as a test that never
+    // finishes.
+    test(
+      'leave room for the screen while the heat test runs',
+      () async {
+        final token = CancelToken();
+        const ComputeBenchmark()
+            .runSustained(const Duration(minutes: 1), token, workers: 12)
+            .listen(null, onError: (_) {});
+        for (var i = 0; i < 40; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+        token.cancel();
+      },
+      timeout: const Timeout(Duration(seconds: 20)),
+    );
+
     test('measure several cores at once', () async {
       final samples = await const ComputeBenchmark().measureCpu(
         CpuWorkload.matrix,

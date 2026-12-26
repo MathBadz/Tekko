@@ -1,4 +1,4 @@
-/* Page layout and type: a pale repair mat, graphite hardware and the app's lime. */
+/* Page layout and type: a pale repair mat, graphite hardware and the app's blue. */
 
 @font-face {
   font-family: Bricolage;
@@ -15,13 +15,14 @@
 }
 
 :root {
-  --mat: #e5e9df;
-  --ink: #16181b;
-  --ink-soft: #4a5045;
-  --on-ink-soft: #c4cabc;
-  --lime: #c6f24e;
-  --lime-hover: #d7ff6b;
-  --olive: #46600a;
+  --mat: #eef1f3;
+  --ink: #101820;
+  --ink-soft: #4f5d68;
+  --on-ink-soft: #c3ccd3;
+  --blue: #1d4ed8;
+  --blue-hover: #1a43bb;
+  --blue-bright: #8ab0ff;
+  --blue-bright-hover: #a9c4ff;
   --fail: #ff5d63;
   --idle: #4a4f57;
   --nav-height: 5rem;
@@ -45,8 +46,8 @@ body {
 h1, h2, p, ol, figure { margin: 0; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: .3em; }
-:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
-.download :focus-visible, .skip:focus-visible { outline-color: var(--lime); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.download :focus-visible, .skip:focus-visible { outline-color: var(--blue-bright); }
 
 h1, h2 {
   font-family: Bricolage, system-ui, sans-serif;
@@ -102,20 +103,20 @@ h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
   display: inline-block;
   padding: 1rem 1.625rem;
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--lime);
+  background: var(--blue);
+  color: #fff;
   font-weight: 800;
   text-decoration: none;
   transition: transform .2s var(--ease), background-color .2s var(--ease);
 }
-.button:hover { background: #2b2f34; }
+.button:hover { background: var(--blue-hover); }
 .button:active { transform: scale(.98); }
 .quiet-link { font-weight: 700; }
 
 .checks { padding: .875rem 1.125rem; border-radius: 18px; background: var(--ink); color: #fff; }
 .squares { display: grid; grid-template-columns: repeat(13, auto); justify-content: center; gap: .3125rem; padding: 0; list-style: none; }
 .squares li { width: 1.125rem; height: 1.125rem; border-radius: 5px; background: var(--idle); transition: background-color .2s var(--ease), transform .3s var(--ease); }
-.squares li.passed { background: var(--lime); transform: translateY(-2px); }
+.squares li.passed { background: var(--blue-bright); transform: translateY(-2px); }
 .squares li.failed { background: var(--fail); transform: translateY(-2px); }
 .tally { margin-top: .5rem; font-size: .9375rem; font-variant-numeric: tabular-nums; font-weight: 700; }
 
@@ -129,7 +130,7 @@ h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
   height: auto;
   border: 8px solid var(--ink);
   border-radius: 2rem;
-  box-shadow: 0 32px 44px -30px rgb(22 27 18 / .6);
+  box-shadow: 0 32px 44px -30px rgb(16 24 32 / .6);
 }
 .screen-left { transform: rotateY(calc((1 - var(--flat, 1)) * 38deg)) translateY(calc((1 - var(--flat, 1)) * 3rem)); }
 .screen-middle { transform: translateY(calc((1 - var(--flat, 1)) * 7rem)); }
@@ -140,8 +141,8 @@ figcaption { margin-top: 1rem; font-weight: 700; }
 /* Download */
 .download { padding-block: var(--section-space); background: var(--ink); color: #fff; text-align: center; }
 .download p { max-width: 34rem; margin: 1.25rem auto 0; color: var(--on-ink-soft); }
-.download .button { margin-top: .75rem; background: var(--lime); color: var(--ink); }
-.download .button:hover { background: var(--lime-hover); }
+.download .button { margin-top: .75rem; background: var(--blue-bright); color: var(--ink); }
+.download .button:hover { background: var(--blue-bright-hover); }
 .download .links { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 3rem; }
 
 @media (max-width: 52rem) {
@@ -180,7 +181,7 @@ figcaption { margin-top: 1rem; font-weight: 700; }
     position: absolute;
     inset: 100% 0 auto;
     height: 1.25rem;
-    background: linear-gradient(var(--mat), rgb(229 233 223 / 0));
+    background: linear-gradient(var(--mat), rgb(238 241 243 / 0));
     pointer-events: none;
   }
   .scene { overflow: hidden; overflow: clip; }

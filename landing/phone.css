@@ -27,8 +27,8 @@
   width: calc(var(--u) * 32);
   height: calc(var(--u) * 6);
   background:
-    radial-gradient(closest-side, rgb(22 27 18 / .2), transparent 62%),
-    radial-gradient(closest-side, rgb(22 27 18 / .2), transparent);
+    radial-gradient(closest-side, rgb(16 24 32 / .2), transparent 62%),
+    radial-gradient(closest-side, rgb(16 24 32 / .2), transparent);
 }
 
 /* The script moves these numbers between 0 and 1, or -1 and 1 for tilt. */
@@ -164,10 +164,10 @@
   padding: calc(var(--u) * .8);
 }
 .touch-grid span { border-radius: calc(var(--u) * .6); }
-.touch-grid span.swept, .touch-grid span.painted { background: var(--lime); opacity: .62; }
+.touch-grid span.swept, .touch-grid span.painted { background: var(--blue-bright); opacity: .62; }
 
 /* Parts keep their own metal until their step tints them. */
-.tint { fill: var(--lime); opacity: 0; transition: opacity .25s var(--ease); }
+.tint { fill: var(--blue-bright); opacity: 0; transition: opacity .25s var(--ease); }
 .tint-earpiece { fill: var(--fail); }
 .phone[data-step="sound"] .tint-sound,
 .phone[data-step="sound"] .tint-earpiece,
@@ -182,7 +182,7 @@
 .lens-ring {
   position: absolute;
   inset: 0;
-  border: calc(var(--u) * .4) solid var(--lime);
+  border: calc(var(--u) * .4) solid var(--blue-bright);
   border-radius: inherit;
   opacity: 0;
   transform: translateZ(1px);
@@ -190,18 +190,18 @@
 }
 .phone[data-step="camera"] .lens-ring { opacity: 1; }
 
-.phone[data-step="controls"] .key { --edge: #9bc32f; --lip: #e2ff94; width: calc(var(--u) * .9); background: var(--lime); }
+.phone[data-step="controls"] .key { --edge: #4f78d1; --lip: #d3e1ff; width: calc(var(--u) * .9); background: var(--blue-bright); }
 
 .antenna { position: absolute; inset: 0; width: 100%; height: 100%; }
-.antenna path { fill: none; stroke: var(--lime); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .25s var(--ease); }
+.antenna path { fill: none; stroke: var(--blue-bright); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .25s var(--ease); }
 .phone[data-step="signal"] .antenna path { opacity: 1; }
 
 .core { fill: #4b515c; transition: fill .25s var(--ease); }
-.fill { fill: var(--lime); transform-box: fill-box; }
+.fill { fill: var(--blue-bright); transform-box: fill-box; }
 .fill-up { transform: scaleY(var(--inside)); transform-origin: bottom; }
 .fill-across { transform: scaleX(var(--inside)); transform-origin: left; }
 .mark { fill: #a4a9b2; font: 800 6px Nunito, system-ui, sans-serif; text-anchor: middle; letter-spacing: .04em; }
-.wave { fill: none; stroke: var(--lime); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.wave { fill: none; stroke: var(--blue-bright); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
 
 .phone[data-step="sound"] .sound-waves .wave,
 .phone[data-step="signal"] .signal-waves .wave { animation: ripple 1.8s ease-out var(--delay, 0s) infinite; }
@@ -220,7 +220,7 @@
 }
 
 @keyframes busy {
-  0% { fill: var(--lime); }
+  0% { fill: var(--blue-bright); }
   55% { fill: #4b515c; }
 }
 
@@ -231,5 +231,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .phone .wave, .phone .core { animation: none !important; }
-  .phone[data-step="inside"] .core { fill: var(--lime); }
+  .phone[data-step="inside"] .core { fill: var(--blue-bright); }
 }

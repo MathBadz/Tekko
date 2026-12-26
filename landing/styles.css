@@ -35,6 +35,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   overflow-x: clip;
   background: var(--mat);
   color: var(--ink);
@@ -87,12 +88,13 @@ h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
   flex-direction: column;
   align-items: center;
   align-self: start;
+  height: 100vh;
   height: 100svh;
   min-height: 34rem;
   padding-block: 1rem 1.5rem;
 }
 .steps { grid-area: 1 / 1; position: relative; z-index: 1; pointer-events: none; }
-.step { display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 34rem); pointer-events: none; }
+.step { display: flex; flex-direction: column; justify-content: center; min-height: max(100vh, 34rem); min-height: max(100svh, 34rem); pointer-events: none; }
 .step > * { pointer-events: auto; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
@@ -144,25 +146,6 @@ figcaption { margin-top: 1rem; font-weight: 700; }
 
 @media (max-width: 52rem) {
   :root { --nav-height: 4rem; }
-  .teardown { display: block; }
-  /* Above the words, so they pass underneath the pinned phone. */
-  .stage {
-    z-index: 2;
-    height: 56svh;
-    min-height: 0;
-    margin-inline: -1.25rem;
-    padding-block: var(--nav-height) .5rem;
-    overflow: clip;
-    background: var(--mat);
-  }
-  /* The margin keeps a linked step below the pinned phone. */
-  .step { justify-content: flex-start; min-height: 44svh; padding-block: .75rem 1rem; scroll-margin-top: 56svh; }
-  h1 { font-size: clamp(2.125rem, 10vw, 3rem); }
-  .lead { margin-top: .75rem; }
-  .actions { margin-top: 1.25rem; }
-  .checks { padding: .5rem .75rem; border-radius: 14px; }
-  .squares li { width: .875rem; height: .875rem; border-radius: 4px; }
-  .tally { margin-top: .25rem; font-size: .8125rem; }
 
   /* Three phones are too small side by side, so they swipe instead. */
   .screens {
@@ -171,9 +154,73 @@ figcaption { margin-top: 1rem; font-weight: 700; }
     padding: 0 1.25rem 1rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
     scrollbar-width: none;
   }
   .screen { flex: 0 0 68%; scroll-snap-align: center; transform: none; }
+}
+
+/* Upright phones and tablets: the phone is pinned on top and the words pass under it. */
+@media (max-width: 52rem) and (orientation: portrait) {
+  .teardown { display: block; }
+  /* The navigation scrolls away, so once pinned the phone moves up into its room. */
+  .stage {
+    z-index: 2;
+    top: calc(.75rem - var(--nav-height));
+    height: 58vh;
+    height: 58svh;
+    min-height: 0;
+    margin-inline: -1.25rem;
+    padding-block: var(--nav-height) .25rem;
+    background: var(--mat);
+  }
+  /* The words fade out as they slide under, instead of being sliced. */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.25rem;
+    background: linear-gradient(var(--mat), rgb(229 233 223 / 0));
+    pointer-events: none;
+  }
+  .scene { overflow: hidden; overflow: clip; }
+  /* The margin keeps a linked step below the pinned phone. */
+  .step { justify-content: flex-start; min-height: 42vh; min-height: 42svh; padding-block: 1.5rem 1rem; scroll-margin-top: calc(58svh - var(--nav-height) + .75rem); }
+  .step:first-child { padding-bottom: var(--nav-height); }
+  h1 { font-size: clamp(2.125rem, 10vw, 3rem); }
+  .lead { margin-top: .75rem; }
+  .actions { margin-top: 1.25rem; }
+  .checks { padding: .5rem .75rem; border-radius: 14px; }
+  .squares { gap: .25rem; }
+  .squares li { width: .875rem; height: .875rem; border-radius: 4px; }
+  .tally { margin-top: .25rem; font-size: .8125rem; }
+}
+
+/* Small phones: less room for the pinned phone and smaller words, so the button stays on screen. */
+@media (max-width: 52rem) and (orientation: portrait) and (max-height: 38rem) {
+  .stage { height: 54vh; height: 54svh; }
+  .step { min-height: 46vh; min-height: 46svh; padding-top: 1rem; scroll-margin-top: calc(54svh - var(--nav-height) + .75rem); }
+  h1 { font-size: min(10vw, 5.6vh); }
+  h2 { font-size: 1.875rem; }
+  .lead { font-size: 1rem; }
+  .actions { margin-top: .875rem; }
+  .button { padding: .75rem 1.25rem; }
+}
+
+/* A phone on its side is too short for the roomy desktop spacing. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  :root { --nav-height: 3.5rem; }
+  .stage { min-height: 0; padding-block: .5rem; }
+  .step { min-height: 100vh; min-height: 100svh; padding-top: 2rem; }
+  h1 { font-size: clamp(1.75rem, 9vh, 3rem); }
+  h2 { font-size: clamp(1.75rem, 8vh, 2.75rem); }
+  .lead { margin-top: .75rem; font-size: 1rem; }
+  .actions { margin-top: 1rem; }
+  .button { padding: .75rem 1.25rem; }
+  .checks { padding: .375rem .75rem; border-radius: 12px; }
+  .squares { gap: .25rem; }
+  .squares li { width: .75rem; height: .75rem; border-radius: 3px; }
+  .tally { margin-top: .125rem; font-size: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -194,7 +194,7 @@ class _GridPainter extends CustomPainter {
     final empty = Paint()
       ..color = colors.matLine
       ..style = PaintingStyle.stroke;
-    final filled = Paint()..color = TekkoColors.accent;
+    final filled = Paint()..color = colors.matAccent;
     for (var row = 0; row < grid.rows; row++) {
       for (var column = 0; column < grid.columns; column++) {
         final cell = Rect.fromLTWH(column * width, row * height, width, height);

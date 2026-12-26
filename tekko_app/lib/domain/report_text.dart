@@ -11,6 +11,9 @@ String buildReportText(DeviceCheck check) {
   if (check.jobReference.isNotEmpty) {
     buffer.writeln('Job: ${check.jobReference}');
   }
+  if (check.mode case final mode?) {
+    buffer.writeln('Check: ${mode.label}');
+  }
   buffer
     ..writeln('Date: ${formatDateTime(check.startedAt)}')
     ..writeln('Result: ${check.headline}');

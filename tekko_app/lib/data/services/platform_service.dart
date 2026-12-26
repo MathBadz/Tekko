@@ -6,12 +6,17 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 import '../../domain/models/battery.dart';
+import '../../domain/models/biometric.dart';
+import '../../domain/models/camera.dart';
 import '../../domain/models/device_details.dart';
 import '../../domain/models/device_info.dart';
 import '../../domain/models/live_stats.dart';
+import '../../domain/models/phone_button.dart';
+import '../../domain/models/radios.dart';
+import '../../domain/models/sensors.dart';
 import '../../domain/models/wireless.dart';
 
-enum AppPermission { microphone, location, bluetooth }
+enum AppPermission { microphone, location, bluetooth, camera }
 
 enum PermissionState {
   granted,
@@ -61,8 +66,10 @@ class PlatformService {
     }
   }
 
-  Future<Map<Object?, Object?>> _callMap(String method) async =>
-      await _call<Map<Object?, Object?>>(method) ?? const {};
+  Future<Map<Object?, Object?>> _callMap(
+    String method, [
+    Object? arguments,
+  ]) async => await _call<Map<Object?, Object?>>(method, arguments) ?? const {};
 
   Future<List<Map<Object?, Object?>>> _callList(String method) async =>
       (await _call<List<Object?>>(method) ?? const []).cast();
@@ -132,6 +139,81 @@ class PlatformService {
     final bytes = Uint8List.fromList(map['samples']! as Uint8List);
     return Recording(bytes.buffer.asInt16List(), map['sampleRate']! as int);
   }
+
+  Future<List<CameraSource>> cameras() async => [
+    for (final map in await _callList('camera.list')) CameraSource.fromMap(map),
+  ];
+
+  Future<CameraPreviewInfo> openCamera(String id) async =>
+      CameraPreviewInfo.fromMap(await _callMap('camera.open', id));
+
+  Future<CameraPhoto> takePhoto() async =>
+      CameraPhoto.fromMap(await _callMap('camera.capture'));
+
+  Future<void> closeCamera() => _call('camera.close');
+
+  Future<void> setFlash({required bool enabled}) => _call('flash.set', enabled);
+
+  /// Starts noticing side buttons. Until stopped, the volume keys do nothing
+  /// else.
+  Future<void> watchButtons() => _call('buttons.watch');
+
+  /// Every button pressed since [watchButtons].
+  Future<Set<PhoneButton>> pressedButtons() async => {
+    for (final name
+        in await _call<List<Object?>>('buttons.pressed') ?? const [])
+      PhoneButton.values.byName(name! as String),
+  };
+
+  Future<void> stopButtons() => _call('buttons.stop');
+
+  /// Starts counting how often charging power is lost.
+  Future<void> watchCharger() => _call('charger.watch');
+
+  Future<int> chargerDrops() async => await _call<int>('charger.drops') ?? 0;
+
+  Future<void> stopCharger() => _call('charger.stop');
+
+  Future<void> watchSensors(List<SensorKind> kinds) =>
+      _call('sensors.watch', [for (final kind in kinds) kind.name]);
+
+  /// Sensors the phone does not have are not in the answer.
+  Future<Map<SensorKind, SensorTrace>> sensorTraces() async => {
+    for (final entry in (await _callMap('sensors.read')).entries)
+      SensorKind.values.byName(entry.key! as String): SensorTrace.fromMap(
+        (entry.value! as Map).cast(),
+      ),
+  };
+
+  Future<void> stopSensors() => _call('sensors.stop');
+
+  Future<BiometricStatus> biometricStatus() async =>
+      BiometricStatus.fromMap(await _callMap('biometric.status'));
+
+  /// Shows Android's unlock prompt and answers when it closes.
+  Future<UnlockAttempt> tryBiometric() async =>
+      UnlockAttempt.fromMap(await _callMap('biometric.authenticate'));
+
+  Future<void> cancelBiometric() => _call('biometric.cancel');
+
+  Future<void> openSecuritySettings() => _call('biometric.openSettings');
+
+  Future<SimStatus> simStatus() async =>
+      SimStatus.fromMap(await _callMap('sim.status'));
+
+  Future<void> watchGps() => _call('gps.watch');
+
+  Future<GpsStatus> gpsStatus() async =>
+      GpsStatus.fromMap(await _callMap('gps.read'));
+
+  Future<void> stopGps() => _call('gps.stop');
+
+  Future<void> watchNfc() => _call('nfc.watch');
+
+  Future<NfcStatus> nfcStatus() async =>
+      NfcStatus.fromMap(await _callMap('nfc.read'));
+
+  Future<void> stopNfc() => _call('nfc.stop');
 
   Future<WifiStatus> wifiStatus() async =>
       WifiStatus.fromMap(await _callMap('wifi.status'));

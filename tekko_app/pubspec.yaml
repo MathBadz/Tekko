@@ -21,9 +21,9 @@ flutter:
     - assets/fonts/OFL.txt
   fonts:
     # Variable fonts: the theme sets each weight with FontVariation.
-    - family: BricolageGrotesque
+    - family: Archivo
       fonts:
-        - asset: assets/fonts/BricolageGrotesque.ttf
-    - family: Nunito
+        - asset: assets/fonts/Archivo.ttf
+    - family: SplineSansMono
       fonts:
-        - asset: assets/fonts/Nunito.ttf
+        - asset: assets/fonts/SplineSansMono.ttf

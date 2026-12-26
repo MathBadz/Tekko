@@ -9,9 +9,14 @@ import 'package:tekko_app/data/services/latency_service.dart';
 import 'package:tekko_app/data/services/platform_service.dart';
 import 'package:tekko_app/domain/audio/tone_generator.dart';
 import 'package:tekko_app/domain/models/battery.dart';
+import 'package:tekko_app/domain/models/biometric.dart';
+import 'package:tekko_app/domain/models/camera.dart';
 import 'package:tekko_app/domain/models/device_details.dart';
 import 'package:tekko_app/domain/models/device_info.dart';
 import 'package:tekko_app/domain/models/live_stats.dart';
+import 'package:tekko_app/domain/models/phone_button.dart';
+import 'package:tekko_app/domain/models/radios.dart';
+import 'package:tekko_app/domain/models/sensors.dart';
 import 'package:tekko_app/domain/models/wireless.dart';
 
 class FakeLatency implements LatencyService {
@@ -45,14 +50,25 @@ class FakeCompute extends ComputeBenchmark {
   }
 }
 
+/// A one-pixel picture, small enough to stand in for a photo.
+final onePixelPng = Uint8List.fromList(const [
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, //
+  0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 10, 73, 68, 65, 84, //
+  120, 156, 99, 0, 1, 0, 0, 5, 0, 1, 13, 10, 45, 180, 0, 0, 0, 0, 73, 69, //
+  78, 68, 174, 66, 96, 130,
+]);
+
 /// A worn battery that drains and warms a little with every reading.
 BatteryReading fakeBattery({
   int reading = 0,
   bool isPlugged = false,
+  PowerSource cable = PowerSource.usb,
   BatteryHealth health = BatteryHealth.good,
 }) => BatteryReading(
   percent: 76,
   isPlugged: isPlugged,
+  source: isPlugged ? cable : null,
+  chargeState: isPlugged ? ChargeState.charging : ChargeState.discharging,
   health: health,
   celsius: 29 + reading * 0.1,
   volts: reading == 0 ? 4.1 : 3.9,
@@ -132,6 +148,7 @@ class FakePlatform implements PlatformService {
   });
 
   bool isPlugged = false;
+  PowerSource cable = PowerSource.usb;
   BatteryHealth batteryHealth = BatteryHealth.good;
   int _batteryReadings = 0;
   int _liveReadings = 0;
@@ -140,6 +157,7 @@ class FakePlatform implements PlatformService {
   Future<BatteryReading> battery() async => fakeBattery(
     reading: _batteryReadings++,
     isPlugged: isPlugged,
+    cable: cable,
     health: batteryHealth,
   );
 
@@ -264,4 +282,127 @@ class FakePlatform implements PlatformService {
 
   @override
   Future<void> vibrate(Duration duration) async => calls.add('vibrate');
+
+  @override
+  Future<List<CameraSource>> cameras() async => const [
+    CameraSource(id: '0', facing: CameraFacing.back),
+    CameraSource(id: '1', facing: CameraFacing.front),
+    CameraSource(id: '2', facing: CameraFacing.back),
+  ];
+
+  @override
+  Future<CameraPreviewInfo> openCamera(String id) async {
+    calls.add('openCamera.$id');
+    return const CameraPreviewInfo(textureId: 1, aspectRatio: 0.75);
+  }
+
+  @override
+  Future<CameraPhoto> takePhoto() async => CameraPhoto(
+    bytes: onePixelPng,
+    width: 4032,
+    height: 3024,
+    focus: FocusState.focused,
+  );
+
+  @override
+  Future<void> closeCamera() async => calls.add('closeCamera');
+
+  @override
+  Future<void> setFlash({required bool enabled}) async =>
+      calls.add('flash.$enabled');
+
+  Set<PhoneButton> pressed = {};
+
+  @override
+  Future<void> watchButtons() async => calls.add('watchButtons');
+
+  @override
+  Future<Set<PhoneButton>> pressedButtons() async => {...pressed};
+
+  @override
+  Future<void> stopButtons() async => calls.add('stopButtons');
+
+  int drops = 0;
+
+  @override
+  Future<void> watchCharger() async => calls.add('watchCharger');
+
+  @override
+  Future<int> chargerDrops() async => drops;
+
+  @override
+  Future<void> stopCharger() async => calls.add('stopCharger');
+
+  Map<SensorKind, SensorTrace> traces = const {};
+
+  @override
+  Future<void> watchSensors(List<SensorKind> kinds) async =>
+      calls.add('watchSensors.${kinds.map((kind) => kind.name).join('.')}');
+
+  @override
+  Future<Map<SensorKind, SensorTrace>> sensorTraces() async => traces;
+
+  @override
+  Future<void> stopSensors() async => calls.add('stopSensors');
+
+  BiometricState? biometricState = BiometricState.ready;
+  UnlockAttempt unlock = const UnlockAttempt(isAccepted: true);
+
+  @override
+  Future<BiometricStatus> biometricStatus() async => BiometricStatus(
+    state: biometricState,
+    hasFingerprint: true,
+    hasFace: false,
+  );
+
+  @override
+  Future<UnlockAttempt> tryBiometric() async => unlock;
+
+  @override
+  Future<void> cancelBiometric() async => calls.add('cancelBiometric');
+
+  @override
+  Future<void> openSecuritySettings() async =>
+      calls.add('openSecuritySettings');
+
+  SimStatus simReading = const SimStatus(
+    slots: [SimState.ready, SimState.empty],
+    carrier: 'Globe',
+    network: 'Globe',
+    signalLevel: 3,
+    dbm: -87,
+    isRoaming: false,
+  );
+
+  @override
+  Future<SimStatus> simStatus() async => simReading;
+
+  GpsStatus gpsReading = const GpsStatus(
+    isEnabled: true,
+    satellitesSeen: 18,
+    satellitesUsed: 9,
+    strongestSignal: 41,
+    accuracyMeters: 4,
+    secondsToFix: 12,
+  );
+
+  @override
+  Future<void> watchGps() async => calls.add('watchGps');
+
+  @override
+  Future<GpsStatus> gpsStatus() async => gpsReading;
+
+  @override
+  Future<void> stopGps() async => calls.add('stopGps');
+
+  NfcStatus nfcReading = const NfcStatus(isEnabled: true);
+
+  @override
+  Future<void> watchNfc() async => calls.add('watchNfc');
+
+  @override
+  Future<NfcStatus> nfcStatus() async => nfcReading;
+
+  @override
+  Future<void> stopNfc() async => calls.add('stopNfc');
 }

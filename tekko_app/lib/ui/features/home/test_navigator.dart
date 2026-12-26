@@ -2,12 +2,23 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/camera.dart';
 import '../../../domain/models/hardware_test.dart';
 import '../../core/app_scope.dart';
 import '../../core/test_scaffold.dart';
 import '../battery/battery_test_screen.dart';
+import '../camera_tests/camera_test_screen.dart';
+import '../camera_tests/flash_test_screen.dart';
+import '../charging/charging_test_screen.dart';
+import '../controls/biometric_test_screen.dart';
+import '../controls/buttons_test_screen.dart';
+import '../controls/motion_test_screen.dart';
+import '../controls/proximity_test_screen.dart';
 import '../memory_tests/ram_test_screen.dart';
 import '../memory_tests/storage_test_screen.dart';
+import '../radio_tests/gps_test_screen.dart';
+import '../radio_tests/nfc_test_screen.dart';
+import '../radio_tests/sim_test_screen.dart';
 import '../report/report_screen.dart';
 import '../screen_tests/multi_touch_test_screen.dart';
 import '../screen_tests/pixels_test_screen.dart';
@@ -27,26 +38,50 @@ Widget _screenFor(HardwareTest test, GuidedStep? guided) => switch (test) {
   HardwareTest.microphone => MicrophoneTestScreen(guided: guided),
   HardwareTest.audioLoop => AudioLoopTestScreen(guided: guided),
   HardwareTest.vibration => VibrationTestScreen(guided: guided),
+  HardwareTest.rearCamera => CameraTestScreen(
+    facing: CameraFacing.back,
+    guided: guided,
+  ),
+  HardwareTest.frontCamera => CameraTestScreen(
+    facing: CameraFacing.front,
+    guided: guided,
+  ),
+  HardwareTest.flash => FlashTestScreen(guided: guided),
+  HardwareTest.buttons => ButtonsTestScreen(guided: guided),
+  HardwareTest.proximity => ProximityTestScreen(guided: guided),
+  HardwareTest.motion => MotionTestScreen(guided: guided),
+  HardwareTest.biometrics => BiometricTestScreen(guided: guided),
   HardwareTest.wifi => WifiTestScreen(guided: guided),
   HardwareTest.bluetooth => BluetoothTestScreen(guided: guided),
+  HardwareTest.sim => SimTestScreen(guided: guided),
+  HardwareTest.gps => GpsTestScreen(guided: guided),
+  HardwareTest.nfc => NfcTestScreen(guided: guided),
   HardwareTest.ram => RamTestScreen(guided: guided),
   HardwareTest.storage => StorageTestScreen(guided: guided),
   HardwareTest.battery => BatteryTestScreen(guided: guided),
+  HardwareTest.chargingPort => ChargingTestScreen(guided: guided),
 };
 
+/// Answers once the screen is gone and has let go of its hardware. Opening the
+/// next test sooner would let the last one release what the new one just took.
 Future<bool?> openTest(
   BuildContext context,
   HardwareTest test, {
   GuidedStep? guided,
-}) => Navigator.of(
-  context,
-).push(MaterialPageRoute<bool>(builder: (_) => _screenFor(test, guided)));
+}) async {
+  final route = MaterialPageRoute<bool>(
+    builder: (_) => _screenFor(test, guided),
+  );
+  final isFinished = await Navigator.of(context).push(route);
+  await route.completed;
+  return isFinished;
+}
 
-/// Runs every test that has no result yet, then opens the report. Going back
-/// pauses the check; starting again continues from the same test.
+/// Runs every planned test that has no result yet, then opens the report. Going
+/// back pauses the check; starting again continues from the same test.
 Future<void> runGuidedCheck(BuildContext context) async {
   final checks = AppScope.of(context).checks;
-  const tests = HardwareTest.values;
+  final tests = checks.current.planned;
   for (final (index, test) in tests.indexed) {
     if (checks.current.results.containsKey(test)) continue;
     final isFinished = await openTest(

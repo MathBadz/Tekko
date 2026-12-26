@@ -1,98 +1,123 @@
 // Walks through the main screens with a fake phone.
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/app.dart';
 import 'package:tekko_app/domain/diagnostics/diagnostics_config.dart';
 import 'package:tekko_app/domain/models/battery.dart';
+import 'package:tekko_app/domain/models/check_mode.dart';
 import 'package:tekko_app/domain/models/hardware_test.dart';
 import 'package:tekko_app/domain/models/integrity.dart';
 import 'package:tekko_app/domain/models/test_result.dart';
-import 'package:tekko_app/ui/core/test_icons.dart';
-import 'package:tekko_app/ui/core/widgets.dart';
+import 'package:tekko_app/ui/core/app_scope.dart';
+import 'package:tekko_app/ui/core/part_map/part_map.dart';
+import 'package:tekko_app/ui/features/home/home_screen.dart';
 import 'package:tekko_app/ui/features/screen_tests/touch_test_screen.dart';
 
+import '../support/app_harness.dart';
 import '../support/fake_checks.dart';
 import '../support/fake_platform.dart';
+
+/// Skips every step of a guided check of [total] tests.
+Future<void> skipThrough(WidgetTester tester, int total) async {
+  for (var i = 1; i <= total; i++) {
+    // Some screens animate forever, so settle by time instead: once for the
+    // last screen to close, and once for the next to open.
+    for (var turn = 0; turn < 2; turn++) {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    expect(find.text('Test $i of $total'), findsOneWidget);
+    await tester.tap(find.text('Skip').last);
+  }
+  // Once for the last test to close, and once for the report to open.
+  for (var turn = 0; turn < 2; turn++) {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+}
 
 void main() {
   late FakePlatform platform;
 
-  setUp(() {
-    platform = FakePlatform();
-    // Answers requests to hide the system bars, which full-screen tests wait for.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
-  });
-  tearDown(() {
-    if (platform.directory.existsSync()) {
-      try {
-        platform.directory.deleteSync(recursive: true);
-      } on FileSystemException {
-        // Windows may still hold the last save; the OS clears temp files later.
-      }
-    }
-  });
+  setUp(() => platform = useFakePhone());
 
-  Future<void> start(WidgetTester tester) async {
-    tester.view
-      ..physicalSize = const Size(1080, 2400)
-      ..devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      TekkoApp(
-        platform: platform,
-        latency: const FakeLatency(),
-        memoryCheck: const FakeMemoryCheck(),
-        storageCheck: const FakeStorageCheck(),
-        compute: const FakeCompute(),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  Future<void> start(WidgetTester tester) => startApp(tester, platform);
 
-  Future<void> open(WidgetTester tester, String label) async {
-    await tester.ensureVisible(find.text(label));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(label));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('home shows the phone and its tests', (tester) async {
-    await start(tester);
-    expect(find.text('Google Pixel 8'), findsOneWidget);
-    expect(find.text('No tests run yet'), findsOneWidget);
-    expect(find.text('Start full check'), findsOneWidget);
-  });
-
-  testWidgets('a verdict is recorded and shown on the home screen', (
+  testWidgets('home asks what to check before showing any part', (
     tester,
   ) async {
     await start(tester);
-    await open(tester, 'Vibration');
+    expect(find.text('Google Pixel 8'), findsOneWidget);
+    expect(find.text('What do you want to check?'), findsOneWidget);
+    for (final mode in CheckMode.values) {
+      expect(find.text(mode.label), findsOneWidget);
+    }
+    expect(find.text('Vibration'), findsNothing);
+  });
+
+  testWidgets('a manual check shows the parts, and the choice can change', (
+    tester,
+  ) async {
+    await start(tester);
+    await open(tester, 'Manual check');
+    expect(find.text('Earpiece'), findsOneWidget);
+    expect(find.textContaining('0 of 25 tested'), findsOneWidget);
+    await open(tester, 'Change');
+    expect(find.text('What do you want to check?'), findsOneWidget);
+    await open(tester, 'Keep Manual check');
+    expect(find.text('Earpiece'), findsOneWidget);
+  });
+
+  testWidgets('the whole drawing shows above the button on a short phone', (
+    tester,
+  ) async {
+    await start(tester);
+    tester.view
+      ..physicalSize = const Size(1080, 2280)
+      ..padding = const FakeViewPadding(top: 96);
+    // A check under way puts two buttons under the drawing, the tallest case.
+    AppScope.of(tester.element(find.byType(HomeScreen))).checks
+      ..setMode(CheckMode.full)
+      ..record(HardwareTest.pixels, TestOutcome.failed);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(PartMap)).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(FilledButton)).top),
+    );
+  });
+
+  testWidgets('a basic check runs ten tests and says what it left out', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(find.text('Basic check'));
+    await skipThrough(tester, CheckMode.basic.tests.length);
+    expect(find.text('No faults so far, 10 not tested'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Not in the basic check'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  });
+
+  testWidgets('a verdict is recorded and shown on the phone', (tester) async {
+    await start(tester);
+    await openTest(tester, HardwareTest.vibration);
     await tester.tap(find.text('Vibrate'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fail'));
     await tester.pumpAndSettle();
     expect(platform.calls, contains('vibrate'));
     expect(find.text('Fail'), findsOneWidget);
-    final tile = tester.widget<IconTile>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is IconTile && widget.icon == HardwareTest.vibration.icon,
-      ),
-    );
-    expect(tile.outcome, TestOutcome.failed);
+    expect(find.textContaining('1 fault'), findsOneWidget);
   });
 
   testWidgets('Pass stays off until there is something to judge', (
     tester,
   ) async {
     await start(tester);
-    await open(tester, 'Speakers');
+    await openTest(tester, HardwareTest.speakers);
     // Buttons with icons are a subtype, which matching by exact type misses.
     FilledButton pass() => tester.widget(
       find.ancestor(
@@ -102,6 +127,8 @@ void main() {
     );
     expect(pass().onPressed, isNull);
     for (var i = 0; i < 3; i++) {
+      await tester.ensureVisible(find.text('Play').at(i));
+      await tester.pump();
       await tester.tap(find.text('Play').at(i));
       await tester.pump();
       // Longer than any tone, so its button reads "Play" again.
@@ -110,21 +137,13 @@ void main() {
     expect(pass().onPressed, isNotNull);
   });
 
-  testWidgets('the guided check can be skipped through to a report', (
+  testWidgets('the full check can be skipped through to a report', (
     tester,
   ) async {
     await start(tester);
-    await tester.tap(find.text('Start full check'));
+    await tester.tap(find.text('Full check'));
     final total = HardwareTest.values.length;
-    for (var i = 1; i <= total; i++) {
-      // Some screens animate forever, so settle by time instead.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Test $i of $total'), findsOneWidget);
-      await tester.tap(find.text('Skip').last);
-    }
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await skipThrough(tester, total);
     expect(find.text('No faults so far, $total not tested'), findsWidgets);
   });
 
@@ -146,10 +165,10 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  for (final label in ['RAM', 'Storage']) {
-    testWidgets('the $label test can be run and passed', (tester) async {
+  for (final test in [HardwareTest.ram, HardwareTest.storage]) {
+    testWidgets('the ${test.label} test can be run and passed', (tester) async {
       await start(tester);
-      await open(tester, label);
+      await openTest(tester, test);
       await tester.ensureVisible(find.text('Start'));
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
@@ -175,7 +194,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await open(tester, 'RAM');
+    await openTest(tester, HardwareTest.ram);
     await tester.ensureVisible(find.text('Start'));
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
@@ -193,7 +212,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await open(tester, 'Battery');
+    await openTest(tester, HardwareTest.battery);
     // 2660 mAh at 76% is 3500 mAh when full, 70% of 5000.
     expect(find.text('70%'), findsOneWidget);
     expect(find.textContaining('Below 80%'), findsOneWidget);
@@ -215,7 +234,7 @@ void main() {
 
   Future<void> startLoad(WidgetTester tester) async {
     await start(tester);
-    await open(tester, 'Battery');
+    await openTest(tester, HardwareTest.battery);
     await tester.scrollUntilVisible(find.text('Start load test'), 200);
     await tester.tap(find.text('Start load test'));
     await tester.pump(DiagnosticsConfig.batteryRefresh);
@@ -250,7 +269,7 @@ void main() {
   ) async {
     platform.isPlugged = true;
     await start(tester);
-    await open(tester, 'Battery');
+    await openTest(tester, HardwareTest.battery);
     await tester.scrollUntilVisible(find.text('Start load test'), 200);
     expect(
       find.text('Unplug the charger to run the load test.'),
@@ -272,7 +291,7 @@ void main() {
   ) async {
     platform.batteryHealth = BatteryHealth.dead;
     await start(tester);
-    await open(tester, 'Battery');
+    await openTest(tester, HardwareTest.battery);
     final pass = tester.widget<FilledButton>(
       find.ancestor(
         of: find.text('Pass'),
@@ -299,12 +318,10 @@ void main() {
 
   testWidgets('the report can be shared', (tester) async {
     await start(tester);
-    await open(tester, 'Vibration');
+    await openTest(tester, HardwareTest.vibration);
     await tester.tap(find.text('Fail'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('View report so far'));
+    await tester.tap(find.text('View report'));
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
       find.text('Share report'),
@@ -321,7 +338,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await open(tester, 'Touch coverage');
+    await openTest(tester, HardwareTest.touch);
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
     final size = tester.getSize(find.byType(TouchCanvas));
@@ -351,18 +368,21 @@ void main() {
       TekkoApp(platform: platform, latency: const FakeLatency()),
     );
     await tester.pumpAndSettle();
-    for (final label in [
-      'Phone details',
-      'Speakers',
-      'Bluetooth',
-      'RAM',
-      'Storage',
-      'Battery',
-      'Live stats',
-      'Benchmark and heat test',
-    ]) {
+    for (final label in ['Phone details', 'Live stats', 'Benchmark']) {
       await open(tester, label);
-      expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull, reason: label);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    for (final test in [
+      HardwareTest.speakers,
+      HardwareTest.bluetooth,
+      HardwareTest.ram,
+      HardwareTest.storage,
+      HardwareTest.battery,
+    ]) {
+      await openTest(tester, test);
+      expect(tester.takeException(), isNull, reason: test.label);
       await tester.pageBack();
       await tester.pumpAndSettle();
     }

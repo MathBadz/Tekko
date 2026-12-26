@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/benchmark/benchmark_report.dart';
+import '../../domain/models/check_mode.dart';
 import '../../domain/models/device_check.dart';
 import '../../domain/models/device_info.dart';
 import '../../domain/models/hardware_test.dart';
@@ -73,6 +74,8 @@ class CheckRepository extends ChangeNotifier {
 
   void recordSustained(SustainedReport report) =>
       _update(_current.copyWith(sustained: report));
+
+  void setMode(CheckMode mode) => _update(_current.copyWith(mode: mode));
 
   void setJobReference(String reference) =>
       _update(_current.copyWith(jobReference: reference.trim()));

@@ -191,7 +191,7 @@ class BenchmarkBreakdown extends StatelessWidget {
           if (report.readings[category] case final metrics?)
             ExpansionTile(
               shape: const Border(),
-              leading: IconTile(category.icon, size: 40),
+              leading: Icon(category.icon, color: context.colors.inkMuted),
               title: Text(category.label, style: context.type.titleMedium),
               subtitle: Text(category.summary, style: context.type.bodyMedium),
               trailing: Text(

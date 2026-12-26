@@ -101,7 +101,7 @@ class _LevelMeter extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
                 color: i < level * _cells
-                    ? context.colors.link
+                    ? context.colors.accent
                     : context.colors.line,
                 borderRadius: BorderRadius.circular(3),
               ),

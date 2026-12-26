@@ -256,7 +256,7 @@ class _ChartPainter extends CustomPainter {
       ..drawPath(
         path,
         Paint()
-          ..color = colors.link
+          ..color = colors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round,

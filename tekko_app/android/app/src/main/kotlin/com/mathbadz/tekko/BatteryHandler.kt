@@ -26,6 +26,8 @@ class BatteryHandler(private val activity: Activity) {
             "percent" to
                 if (level != null && scale != null && scale > 0) level * 100 / scale else null,
             "isPlugged" to ((extra(BatteryManager.EXTRA_PLUGGED) ?: 0) != 0),
+            "plug" to plugName(extra(BatteryManager.EXTRA_PLUGGED)),
+            "chargeState" to chargeStateName(extra(BatteryManager.EXTRA_STATUS)),
             "health" to healthName(extra(BatteryManager.EXTRA_HEALTH)),
             "technology" to status?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY),
             "celsius" to extra(BatteryManager.EXTRA_TEMPERATURE)?.let { it / 10.0 },
@@ -41,6 +43,24 @@ class BatteryHandler(private val activity: Activity) {
             "designMah" to designCapacity,
         )
     }
+
+    private fun plugName(plugged: Int?): String? =
+        when (plugged) {
+            BatteryManager.BATTERY_PLUGGED_AC -> "charger"
+            BatteryManager.BATTERY_PLUGGED_USB -> "usb"
+            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "wireless"
+            BatteryManager.BATTERY_PLUGGED_DOCK -> "dock"
+            else -> null
+        }
+
+    private fun chargeStateName(status: Int?): String? =
+        when (status) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "charging"
+            BatteryManager.BATTERY_STATUS_FULL -> "full"
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> "discharging"
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "notCharging"
+            else -> null
+        }
 
     private fun healthName(health: Int?): String? =
         when (health) {

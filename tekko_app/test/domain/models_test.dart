@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tekko_app/domain/models/check_mode.dart';
 import 'package:tekko_app/domain/models/device_check.dart';
 import 'package:tekko_app/domain/models/device_info.dart';
 import 'package:tekko_app/domain/models/hardware_test.dart';
@@ -100,8 +101,35 @@ void main() {
     );
   });
 
+  test('a basic check only waits for its own tests', () {
+    final check = _check({
+      for (final t in CheckMode.basic.tests) t: TestOutcome.passed,
+    }).copyWith(mode: CheckMode.basic);
+    expect(check.remaining, 0);
+    expect(check.headline, 'All basic tests passed');
+    expect(
+      check.copyWith(mode: CheckMode.full).headline,
+      'No faults so far, '
+      '${HardwareTest.values.length - CheckMode.basic.tests.length} not tested',
+    );
+  });
+
+  test('the chosen check is saved, and older saves count as full', () {
+    final check = _check({
+      HardwareTest.wifi: TestOutcome.passed,
+    }).copyWith(mode: CheckMode.manual);
+    final json = (jsonDecode(jsonEncode(check.toJson())) as Map)
+        .cast<String, Object?>();
+    expect(DeviceCheck.fromJson(json).mode, CheckMode.manual);
+    expect(DeviceCheck.fromJson(json..remove('mode')).mode, CheckMode.full);
+    expect(DeviceCheck.fromJson(_check({}).toJson()).mode, isNull);
+    expect(buildReportText(check), contains('Check: Manual check'));
+  });
+
   test('a check survives being saved and loaded', () {
-    final check = _check({HardwareTest.wifi: TestOutcome.failed});
+    final check = _check({
+      HardwareTest.wifi: TestOutcome.failed,
+    }).copyWith(mode: CheckMode.full);
     final restored = DeviceCheck.fromJson(
       (jsonDecode(jsonEncode(check.toJson())) as Map).cast(),
     );

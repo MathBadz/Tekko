@@ -66,11 +66,11 @@ class _TrendPainter extends CustomPainter {
 
     final step = size.width / (slots - 1);
     final line = Paint()
-      ..color = colors.link
+      ..color = colors.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..color = colors.link.withValues(alpha: 0.12);
+    final fill = Paint()..color = colors.accent.withValues(alpha: 0.12);
 
     var run = <Offset>[];
     void draw() {

@@ -18,6 +18,7 @@ class PermissionHandler(private val activity: Activity) {
     fun request(name: String, result: MethodChannel.Result) {
         val needed = when (name) {
             "microphone" -> arrayOf(Manifest.permission.RECORD_AUDIO)
+            "camera" -> arrayOf(Manifest.permission.CAMERA)
             // Android 12+ requires both to be requested together.
             "location" -> arrayOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,

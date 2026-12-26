@@ -1,6 +1,7 @@
 // Entry point. Connects Flutter to the native test handlers.
 package com.mathbadz.tekko
 
+import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -9,7 +10,11 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        bridge = PlatformBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        bridge = PlatformBridge(
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+            flutterEngine.renderer,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -17,6 +22,10 @@ class MainActivity : FlutterActivity() {
         bridge = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
+
+    // Seen here first, because key events only reach a view that has focus.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        bridge?.onKey(event) == true || super.dispatchKeyEvent(event)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,

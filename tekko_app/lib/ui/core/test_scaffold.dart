@@ -6,7 +6,7 @@ import '../../domain/models/hardware_test.dart';
 import '../../domain/models/test_result.dart';
 import 'app_scope.dart';
 import 'hardware_view_model.dart';
-import 'test_icons.dart';
+import 'part_map/part_close_up.dart';
 import 'tekko_theme.dart';
 import 'widgets.dart';
 
@@ -29,6 +29,8 @@ class TestScaffold extends StatelessWidget {
     this.measurements,
     this.canJudge = true,
   });
+
+  static const _closeUpHeight = 168.0;
 
   final HardwareTest test;
   final String instructions;
@@ -59,10 +61,7 @@ class TestScaffold extends StatelessWidget {
       appBar: AppBar(
         title: step == null
             ? null
-            : Text(
-                'Test ${step.number} of ${step.total}',
-                style: context.type.bodyMedium,
-              ),
+            : Text('Test ${step.number} of ${step.total}'),
         actions: [
           if (step != null)
             Padding(
@@ -76,11 +75,6 @@ class TestScaffold extends StatelessWidget {
       ),
       body: PageBody(
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: IconTile(test.icon, size: 60),
-          ),
-          const SizedBox(height: Space.m),
           Semantics(
             header: true,
             child: Text(test.label, style: context.type.headlineMedium),
@@ -97,6 +91,15 @@ class TestScaffold extends StatelessWidget {
             const SizedBox(height: Space.m),
           ],
           ...children,
+          // Below the controls, so it never pushes them off the screen.
+          const SizedBox(height: Space.m),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              borderRadius: Space.cardRadius,
+            ),
+            child: SizedBox(height: _closeUpHeight, child: PartCloseUp(test)),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -112,6 +115,10 @@ class TestScaffold extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _finish(context, TestOutcome.failed),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.colors.fail,
+                      side: BorderSide(color: context.colors.fail, width: 1.5),
+                    ),
                     icon: const Icon(Icons.close_rounded),
                     label: const Text('Fail'),
                   ),

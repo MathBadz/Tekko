@@ -18,10 +18,34 @@ enum BatteryHealth {
   final String label;
 }
 
+enum PowerSource {
+  charger('Wall charger'),
+  usb('USB port'),
+  wireless('Wireless'),
+  dock('Dock');
+
+  const PowerSource(this.label);
+
+  final String label;
+}
+
+enum ChargeState {
+  charging('Charging'),
+  full('Full'),
+  discharging('Running on battery'),
+  notCharging('Not charging');
+
+  const ChargeState(this.label);
+
+  final String label;
+}
+
 class BatteryReading {
   const BatteryReading({
     this.percent,
     this.isPlugged = false,
+    this.source,
+    this.chargeState,
     this.health,
     this.technology,
     this.celsius,
@@ -35,6 +59,8 @@ class BatteryReading {
   factory BatteryReading.fromMap(Map<Object?, Object?> map) => BatteryReading(
     percent: map['percent'] as int?,
     isPlugged: map['isPlugged'] as bool? ?? false,
+    source: PowerSource.values.asNameMap()[map['plug']],
+    chargeState: ChargeState.values.asNameMap()[map['chargeState']],
     health: BatteryHealth.values.asNameMap()[map['health']],
     technology: map['technology'] as String?,
     celsius: (map['celsius'] as num?)?.toDouble(),
@@ -68,6 +94,8 @@ class BatteryReading {
 
   final int? percent;
   final bool isPlugged;
+  final PowerSource? source;
+  final ChargeState? chargeState;
   final BatteryHealth? health;
   final String? technology;
   final double? celsius;
@@ -83,6 +111,9 @@ class BatteryReading {
 
   /// The capacity the battery was built with.
   final double? designMah;
+
+  /// Power is arriving through the port rather than a wireless pad.
+  bool get hasCablePower => isPlugged && source != PowerSource.wireless;
 
   double? get watts {
     final volts = this.volts;

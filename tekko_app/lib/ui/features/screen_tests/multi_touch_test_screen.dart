@@ -82,7 +82,7 @@ class _PointsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = colors.mat);
     final guide = Paint()..color = colors.matLine;
-    final marker = Paint()..color = TekkoColors.accent;
+    final marker = Paint()..color = colors.matAccent;
     for (final point in points.values) {
       canvas
         ..drawLine(Offset(point.dx, 0), Offset(point.dx, size.height), guide)

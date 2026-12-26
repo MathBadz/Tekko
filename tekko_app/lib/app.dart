@@ -77,7 +77,6 @@ class _StartUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: context.colors.mat,
     body: error == null
         ? null
         : SafeArea(

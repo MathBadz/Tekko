@@ -1,6 +1,7 @@
 // One session with a phone: its test results and benchmarks.
 
 import '../benchmark/benchmark_report.dart';
+import 'check_mode.dart';
 import 'hardware_test.dart';
 import 'test_result.dart';
 
@@ -11,37 +12,48 @@ class DeviceCheck {
     required this.deviceName,
     required this.osLabel,
     this.jobReference = '',
+    this.mode,
     this.results = const {},
     this.benchmark,
     this.sustained,
   });
 
-  factory DeviceCheck.fromJson(Map<String, Object?> json) => DeviceCheck(
-    id: json['id']! as String,
-    startedAt: DateTime.parse(json['startedAt']! as String),
-    deviceName: json['deviceName']! as String,
-    osLabel: json['osLabel']! as String,
-    jobReference: json['jobReference'] as String? ?? '',
-    results: {
+  factory DeviceCheck.fromJson(Map<String, Object?> json) {
+    final results = {
       for (final entry in json['results'] as List? ?? const [])
         if (TestResult.fromJson((entry as Map).cast()) case final result?)
           result.test: result,
-    },
-    benchmark: switch (json['benchmark']) {
-      final Map<Object?, Object?> map => BenchmarkReport.fromJson(map.cast()),
-      _ => null,
-    },
-    sustained: switch (json['sustained']) {
-      final Map<Object?, Object?> map => SustainedReport.fromJson(map.cast()),
-      _ => null,
-    },
-  );
+    };
+    return DeviceCheck(
+      id: json['id']! as String,
+      startedAt: DateTime.parse(json['startedAt']! as String),
+      deviceName: json['deviceName']! as String,
+      osLabel: json['osLabel']! as String,
+      jobReference: json['jobReference'] as String? ?? '',
+      // Checks saved before there was a choice ran every test.
+      mode:
+          CheckMode.values.asNameMap()[json['mode']] ??
+          (results.isEmpty ? null : CheckMode.full),
+      results: results,
+      benchmark: switch (json['benchmark']) {
+        final Map<Object?, Object?> map => BenchmarkReport.fromJson(map.cast()),
+        _ => null,
+      },
+      sustained: switch (json['sustained']) {
+        final Map<Object?, Object?> map => SustainedReport.fromJson(map.cast()),
+        _ => null,
+      },
+    );
+  }
 
   final String id;
   final DateTime startedAt;
   final String deviceName;
   final String osLabel;
   final String jobReference;
+
+  /// Null until the technician picks what to check.
+  final CheckMode? mode;
   final Map<HardwareTest, TestResult> results;
   final BenchmarkReport? benchmark;
   final SustainedReport? sustained;
@@ -51,7 +63,13 @@ class DeviceCheck {
   int count(TestOutcome outcome) =>
       results.values.where((result) => result.outcome == outcome).length;
 
-  int get remaining => HardwareTest.values.length - results.length;
+  /// The tests this check asks for.
+  List<HardwareTest> get planned => mode?.tests ?? HardwareTest.values;
+
+  /// Planned tests with a verdict.
+  int get done => planned.where(results.containsKey).length;
+
+  int get remaining => planned.length - done;
 
   /// One plain sentence that sums up the hardware tests.
   String get headline {
@@ -62,11 +80,14 @@ class DeviceCheck {
     }
     final untested = remaining + count(TestOutcome.skipped);
     if (untested > 0) return 'No faults so far, $untested not tested';
-    return 'All tests passed';
+    return mode == CheckMode.basic
+        ? 'All basic tests passed'
+        : 'All tests passed';
   }
 
   DeviceCheck copyWith({
     String? jobReference,
+    CheckMode? mode,
     Map<HardwareTest, TestResult>? results,
     BenchmarkReport? benchmark,
     SustainedReport? sustained,
@@ -76,6 +97,7 @@ class DeviceCheck {
     deviceName: deviceName,
     osLabel: osLabel,
     jobReference: jobReference ?? this.jobReference,
+    mode: mode ?? this.mode,
     results: results ?? this.results,
     benchmark: benchmark ?? this.benchmark,
     sustained: sustained ?? this.sustained,
@@ -87,6 +109,7 @@ class DeviceCheck {
     'deviceName': deviceName,
     'osLabel': osLabel,
     'jobReference': jobReference,
+    'mode': mode?.name,
     'results': [for (final result in results.values) result.toJson()],
     'benchmark': benchmark?.toJson(),
     'sustained': sustained?.toJson(),

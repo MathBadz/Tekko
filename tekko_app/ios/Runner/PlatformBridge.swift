@@ -103,6 +103,15 @@ final class PlatformBridge {
     case "bluetooth.stopScan":
       bluetooth.stopScan()
       result(nil)
+    case "camera.list", "camera.open", "camera.capture", "camera.close", "flash.set",
+      "buttons.watch", "buttons.pressed", "buttons.stop",
+      "charger.watch", "charger.drops", "charger.stop",
+      "sensors.watch", "sensors.read", "sensors.stop",
+      "biometric.status", "biometric.authenticate", "biometric.cancel",
+      "biometric.openSettings", "sim.status",
+      "gps.watch", "gps.read", "gps.stop",
+      "nfc.watch", "nfc.read", "nfc.stop":
+      throw UnsupportedHardwareError(message: "This test is not built for iPhone yet.")
     default:
       result(FlutterMethodNotImplemented)
     }

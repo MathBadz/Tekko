@@ -110,9 +110,9 @@ class _RefreshRateTestScreenState extends State<RefreshRateTestScreen>
                 alignment: Alignment(position * 2 - 1, 0),
                 child: child,
               ),
-              child: const SizedBox.square(
+              child: SizedBox.square(
                 dimension: 72,
-                child: ColoredBox(color: TekkoColors.accent),
+                child: ColoredBox(color: context.colors.matAccent),
               ),
             ),
           ),

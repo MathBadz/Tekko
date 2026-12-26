@@ -1,8 +1,24 @@
-// Sizes and intervals for the RAM, storage, and battery tests, and the pages
-// that show readings.
+// Sizes, intervals, and thresholds for the tests that measure something, and
+// for the pages that show readings.
+
+import '../models/hardware_test.dart';
 
 abstract final class DiagnosticsConfig {
   static const _mebibyte = 1024 * 1024;
+
+  /// The basic check: the faults phones most often come in with.
+  static const basicTests = [
+    HardwareTest.pixels,
+    HardwareTest.touch,
+    HardwareTest.speakers,
+    HardwareTest.earpiece,
+    HardwareTest.microphone,
+    HardwareTest.rearCamera,
+    HardwareTest.frontCamera,
+    HardwareTest.buttons,
+    HardwareTest.battery,
+    HardwareTest.chargingPort,
+  ];
 
   /// Share of the free memory the RAM test borrows. Taking more makes the
   /// system close the app.
@@ -45,4 +61,19 @@ abstract final class DiagnosticsConfig {
 
   /// The usual point at which a battery is replaced.
   static const batteryWornPercent = 80;
+
+  /// How often the tests that watch the phone read it again.
+  static const watchRefresh = Duration(milliseconds: 500);
+
+  /// Long enough to move the charging plug in every direction.
+  static const wiggleLength = Duration(seconds: 10);
+
+  /// Closer than this counts as covered. Most sensors only say near or far.
+  static const proximityNearCm = 5.0;
+
+  /// In m/s². Gravity is 9.8, so an axis past this is close to upright.
+  static const tiltThreshold = 7.0;
+
+  /// In radians per second, about a quarter turn in one second.
+  static const turnThreshold = 1.5;
 }

@@ -46,6 +46,13 @@ abstract class HardwareViewModel extends ChangeNotifier {
     return false;
   }
 
+  /// Shows a problem that did not come out of [guard].
+  @protected
+  void showProblem(String message) {
+    _problem = message;
+    notifyListeners();
+  }
+
   Future<void> openSettings() => guard(platform.openSettings);
 
   @override

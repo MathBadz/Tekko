@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../domain/benchmark/benchmark_config.dart';
-import '../../core/tekko_theme.dart';
 
 class RenderingScene extends StatefulWidget {
   const RenderingScene({super.key, required this.onFinished});
@@ -83,8 +82,8 @@ class _ScenePainter extends CustomPainter {
   static const _curveCount = 36;
   static const _curvePoints = 48;
   static const _softCount = 14;
-  static const _ground = TekkoColors.onAccent;
-  static const _accent = TekkoColors.accent;
+  static const _ground = Color(0xFF17181A);
+  static const _accent = Color(0xFFC6F24E);
 
   final ValueNotifier<double> time;
 

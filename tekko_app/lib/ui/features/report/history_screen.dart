@@ -34,7 +34,6 @@ class HistoryScreen extends StatelessWidget {
             for (final check in history)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const IconTile(Icons.description_rounded),
                 title: Text(
                   check.jobReference.isEmpty
                       ? formatDateTime(check.startedAt)
@@ -42,7 +41,8 @@ class HistoryScreen extends StatelessWidget {
                   style: context.type.titleMedium,
                 ),
                 subtitle: Text(
-                  '${check.headline}, ${formatDateTime(check.startedAt)}',
+                  '${check.headline}, ${formatDateTime(check.startedAt)}'
+                  '${check.mode == null ? '' : '\n${check.mode!.label}'}',
                   style: context.type.bodyMedium,
                 ),
                 trailing: Icon(

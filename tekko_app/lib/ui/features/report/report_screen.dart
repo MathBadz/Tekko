@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../../data/services/platform_service.dart';
 import '../../../domain/models/device_check.dart';
-import '../../../domain/models/hardware_test.dart';
-import '../../../domain/models/test_result.dart';
 import '../../../domain/report_text.dart';
 import '../../core/app_scope.dart';
-import '../../core/test_icons.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
+import 'result_sections.dart';
 
 class ReportScreen extends StatefulWidget {
   /// Shows the check in progress, or [past] when opened from the history.
@@ -66,11 +64,16 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
             const SizedBox(height: Space.s),
             Text(
-              '${check.deviceName}, ${check.osLabel}\n'
+              '${check.deviceName} · ${check.osLabel}\n'
               '${formatDateTime(check.startedAt)}',
-              style: context.type.bodyMedium,
+              style: context.figures.copyWith(
+                fontSize: 12,
+                color: context.colors.inkMuted,
+              ),
             ),
-            const SizedBox(height: Space.l),
+            if (check.mode case final mode?)
+              Text(mode.label, style: context.type.bodyMedium),
+            const SizedBox(height: Space.m),
             if (widget.past == null)
               TextField(
                 controller: _reference,
@@ -84,15 +87,7 @@ class _ReportScreenState extends State<ReportScreen> {
               ReadingPanel(
                 children: [ReadingRow(label: 'Job', value: check.jobReference)],
               ),
-            for (final group in TestGroup.values) ...[
-              SectionTitle(group.label),
-              ReadingPanel(
-                children: [
-                  for (final test in HardwareTest.inGroup(group))
-                    _ResultRow(test: test, result: check.results[test]),
-                ],
-              ),
-            ],
+            ...resultSections(context, check),
             if (benchmark != null) ...[
               SectionTitle('Benchmark ${benchmark.overallScore ?? ''}'),
               BenchmarkBreakdown(report: benchmark),
@@ -110,68 +105,18 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
             ],
             const SizedBox(height: Space.l),
-            FilledButton.icon(
+            FilledButton(
               onPressed: check.isEmpty ? null : () => _share(check),
-              icon: const Icon(Icons.share_rounded),
-              label: const Text('Share report'),
+              child: const Text('Share report'),
             ),
-            if (widget.past == null && !check.isEmpty) ...[
-              const SizedBox(height: Space.s),
-              OutlinedButton.icon(
+            if (widget.past == null && !check.isEmpty)
+              TextButton(
                 onPressed: _startNew,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Save and start a new check'),
+                child: const Text('Save and start a new check'),
               ),
-            ],
           ],
         ),
       );
     },
   );
-}
-
-class _ResultRow extends StatelessWidget {
-  const _ResultRow({required this.test, required this.result});
-
-  final HardwareTest test;
-  final TestResult? result;
-
-  @override
-  Widget build(BuildContext context) {
-    final measurements = result?.measurements.entries ?? const [];
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconTile(test.icon, outcome: result?.outcome, size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(test.label, style: context.type.titleMedium),
-                ),
-                VerdictWord(
-                  outcome: result?.outcome,
-                  text: result?.outcome.label ?? 'Not run',
-                ),
-              ],
-            ),
-            for (final reading in measurements)
-              Padding(
-                padding: const EdgeInsets.only(left: 52, top: 2),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(reading.key, style: context.type.bodyMedium),
-                    ),
-                    Text(reading.value, style: context.type.bodyMedium),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }

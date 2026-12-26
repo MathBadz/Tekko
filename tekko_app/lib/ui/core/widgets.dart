@@ -1,39 +1,9 @@
-// Small shared widgets: icon tiles, readings, notices, and page layout.
+// Small shared widgets: verdicts, readings, notices, and page layout.
 
 import 'package:flutter/material.dart';
 
 import '../../domain/models/test_result.dart';
 import 'tekko_theme.dart';
-
-/// An icon on a square tile that turns green or red with the verdict.
-/// Colour is never the only signal: show the verdict word beside it.
-class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.outcome, this.size = 44});
-
-  final IconData icon;
-  final TestOutcome? outcome;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final (fill, ink) = switch (outcome) {
-      TestOutcome.passed => (colors.pass, colors.surface),
-      TestOutcome.failed => (colors.fail, colors.surface),
-      TestOutcome.skipped || null => (colors.mat, TekkoColors.accent),
-    };
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(size * 0.25),
-      ),
-      child: Icon(icon, size: size * 0.55, color: ink),
-    );
-  }
-}
 
 /// A verdict as a word, in the verdict's colour.
 class VerdictWord extends StatelessWidget {
@@ -153,12 +123,12 @@ class Notice extends StatelessWidget {
       padding: const EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.colors.link, width: 1.5),
+        border: Border.all(color: context.colors.accent, width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: context.colors.link),
+          Icon(Icons.warning_amber_rounded, color: context.colors.accent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

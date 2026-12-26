@@ -11,6 +11,8 @@ abstract final class Space {
 
   /// Keeps lines readable on tablets.
   static const maxContentWidth = 640.0;
+
+  static const cardRadius = BorderRadius.all(Radius.circular(16));
 }
 
 @immutable
@@ -21,65 +23,90 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
     required this.ink,
     required this.inkMuted,
     required this.line,
-    required this.mat,
-    required this.matLine,
-    required this.onMat,
-    required this.onMatMuted,
-    required this.link,
+    required this.outline,
+    required this.accent,
+    required this.onAccent,
     required this.pass,
     required this.fail,
+    required this.faultTint,
+    required this.partFill,
+    required this.leader,
+    required this.mat,
+    required this.matLine,
+    required this.matAccent,
   });
 
   static const light = TekkoColors(
-    ground: Color(0xFFF4F5F2),
+    ground: Color(0xFFEEF1F3),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF17181A),
-    inkMuted: Color(0xFF565A5E),
-    line: Color(0xFFDDE0D9),
-    mat: Color(0xFF17181A),
-    matLine: Color(0xFF43464B),
-    onMat: Color(0xFFF4F5F2),
-    onMatMuted: Color(0xFFB9BDB4),
-    link: Color(0xFF4A6300),
-    pass: Color(0xFF1F7040),
-    fail: Color(0xFFC02B31),
+    ink: Color(0xFF101820),
+    inkMuted: Color(0xFF4F5D68),
+    line: Color(0xFFDFE5E9),
+    outline: Color(0xFFB9C4CC),
+    accent: Color(0xFF1D4ED8),
+    onAccent: Color(0xFFFFFFFF),
+    pass: Color(0xFF12713F),
+    fail: Color(0xFFB8261A),
+    faultTint: Color(0xFFFBE3E0),
+    partFill: Color(0xFFF3F6F8),
+    leader: Color(0xFF8795A0),
+    mat: _mat,
+    matLine: _matLine,
+    matAccent: _matAccent,
   );
 
   static const dark = TekkoColors(
-    ground: Color(0xFF0E0F10),
-    surface: Color(0xFF191B1D),
-    ink: Color(0xFFECEEE9),
-    inkMuted: Color(0xFFA3A8A0),
-    line: Color(0xFF2E3134),
-    mat: Color(0xFF212326),
-    matLine: Color(0xFF4A4E54),
-    onMat: Color(0xFFF4F5F2),
-    onMatMuted: Color(0xFFB9BDB4),
-    link: Color(0xFFC6F24E),
+    ground: Color(0xFF0F1317),
+    surface: Color(0xFF1A2026),
+    ink: Color(0xFFE8EDF1),
+    inkMuted: Color(0xFF9AA7B2),
+    line: Color(0xFF2A333B),
+    outline: Color(0xFF46525C),
+    accent: Color(0xFF8AB0FF),
+    onAccent: Color(0xFF0F1317),
     pass: Color(0xFF5FCB8B),
     fail: Color(0xFFFF8A8F),
+    faultTint: Color(0xFF3D2527),
+    partFill: Color(0xFF232B33),
+    leader: Color(0xFF66737F),
+    mat: _mat,
+    matLine: _matLine,
+    matAccent: _matAccent,
   );
 
-  /// The lime accent. The same in both themes because it always carries dark
-  /// text or sits on the graphite header; on pale ground use [link] instead.
-  static const accent = Color(0xFFC6F24E);
-  static const onAccent = Color(0xFF17181A);
-
-  /// A failed test on the header, which is dark in both themes.
-  static const faultPixel = Color(0xFFFF5C61);
+  // The full-screen tests look the same in both themes.
+  static const _mat = Color(0xFF101820);
+  static const _matLine = Color(0xFF33414D);
+  static const _matAccent = Color(0xFF8AB0FF);
 
   final Color ground;
   final Color surface;
   final Color ink;
   final Color inkMuted;
   final Color line;
-  final Color mat;
-  final Color matLine;
-  final Color onMat;
-  final Color onMatMuted;
-  final Color link;
+
+  /// Edges inside the phone drawing and around inputs.
+  final Color outline;
+
+  /// Main actions, links, and the part still to test.
+  final Color accent;
+  final Color onAccent;
   final Color pass;
   final Color fail;
+
+  /// Behind a part that failed.
+  final Color faultTint;
+
+  /// Screen and boards inside the phone drawing.
+  final Color partFill;
+
+  /// Lines from a part to its name.
+  final Color leader;
+
+  /// Background, guides, and marks of the full-screen tests.
+  final Color mat;
+  final Color matLine;
+  final Color matAccent;
 
   @override
   TekkoColors copyWith() => this;
@@ -92,39 +119,50 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
 extension TekkoThemeContext on BuildContext {
   TekkoColors get colors => Theme.of(this).extension<TekkoColors>()!;
   TextTheme get type => Theme.of(this).textTheme;
+
+  /// Fixed-width figures for readings and counts.
+  TextStyle get figures => TekkoTheme.figures(colors.ink);
 }
 
 abstract final class TekkoTheme {
-  static const _body = 'Nunito';
-  static const _display = 'BricolageGrotesque';
-  static const _radius = BorderRadius.all(Radius.circular(10));
+  static const _text = 'Archivo';
+  static const _mono = 'SplineSansMono';
+  static const _radius = BorderRadius.all(Radius.circular(12));
   static const _buttonSize = Size(64, 52);
 
   static ThemeData light() => _build(TekkoColors.light, Brightness.light);
   static ThemeData dark() => _build(TekkoColors.dark, Brightness.dark);
 
+  static TextStyle figures(Color color) =>
+      _style(_mono, 13, FontWeight.w500, color);
+
   static ThemeData _build(TekkoColors colors, Brightness brightness) {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: colors.mat,
+          seedColor: colors.accent,
           brightness: brightness,
           dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
         ).copyWith(
-          primary: TekkoColors.accent,
-          onPrimary: TekkoColors.onAccent,
-          secondary: colors.link,
+          primary: colors.accent,
+          onPrimary: colors.onAccent,
+          secondary: colors.accent,
           surface: colors.ground,
           onSurface: colors.ink,
           onSurfaceVariant: colors.inkMuted,
-          outline: colors.line,
+          outline: colors.outline,
           outlineVariant: colors.line,
           error: colors.fail,
         );
     final text = _textTheme(colors);
     const shape = RoundedRectangleBorder(borderRadius: _radius);
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: _radius,
+          borderSide: BorderSide(color: color, width: width),
+        );
     return ThemeData(
       colorScheme: scheme,
-      fontFamily: _body,
+      fontFamily: _text,
       textTheme: text,
       scaffoldBackgroundColor: colors.ground,
       extensions: [colors],
@@ -138,8 +176,8 @@ abstract final class TekkoTheme {
         foregroundColor: colors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: text.titleMedium,
+        centerTitle: true,
+        titleTextStyle: figures(colors.inkMuted),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -152,99 +190,99 @@ abstract final class TekkoTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: _buttonSize,
           shape: shape,
+          backgroundColor: colors.surface,
           foregroundColor: colors.ink,
-          side: BorderSide(color: colors.inkMuted),
+          side: BorderSide(color: colors.outline),
           textStyle: text.labelLarge,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: colors.link,
+          foregroundColor: colors.accent,
           minimumSize: const Size(48, 48),
-          textStyle: text.labelLarge,
+          textStyle: text.labelMedium,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(text.labelMedium),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.surface
+                : colors.line,
+          ),
+          foregroundColor: WidgetStatePropertyAll(colors.ink),
+          side: WidgetStatePropertyAll(BorderSide(color: colors.line)),
+          shape: const WidgetStatePropertyAll(shape),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
-        border: OutlineInputBorder(
-          borderRadius: _radius,
-          borderSide: BorderSide(color: colors.line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: _radius,
-          borderSide: BorderSide(color: colors.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: _radius,
-          borderSide: BorderSide(color: colors.link, width: 2),
-        ),
+        border: border(colors.outline),
+        enabledBorder: border(colors.outline),
+        focusedBorder: border(colors.accent, 2),
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: colors.ink,
         unselectedLabelColor: colors.inkMuted,
-        indicatorColor: colors.link,
+        indicatorColor: colors.accent,
         dividerColor: colors.line,
         labelStyle: text.titleSmall,
         unselectedLabelStyle: text.titleSmall,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: colors.link,
+        color: colors.accent,
         linearTrackColor: colors.line,
       ),
     );
   }
 
+  // The fonts are variable, so every style also sets the weight axis. Without
+  // it a variable font draws at its default weight whatever fontWeight says.
+  static TextStyle _style(
+    String family,
+    double size,
+    FontWeight weight,
+    Color color, {
+    double height = 1.4,
+  }) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    fontWeight: weight,
+    fontVariations: [FontVariation.weight(weight.value.toDouble())],
+    height: height,
+    color: color,
+  );
+
   static TextTheme _textTheme(TekkoColors colors) {
-    // The fonts are variable, so every style also sets the weight axis. Without
-    // it Nunito draws at its default weight of 200, too thin to read.
-    TextStyle style(
-      String family,
-      double size,
-      FontWeight weight, {
-      double height = 1.4,
-      Color? color,
-    }) => TextStyle(
-      fontFamily: family,
-      fontSize: size,
-      fontWeight: weight,
-      fontVariations: [
-        FontVariation.weight(weight.value.toDouble()),
-        // Shapes the display face for the size it is drawn at.
-        if (family == _display) FontVariation.opticalSize(size),
-      ],
-      height: height,
-      color: color ?? colors.ink,
-    );
-    TextStyle display(double size, double height) => style(
-      _display,
+    TextStyle heading(double size, double height) => _style(
+      _text,
       size,
-      FontWeight.w700,
+      FontWeight.w600,
+      colors.ink,
       height: height,
     ).copyWith(letterSpacing: size * -0.01);
     TextStyle body(double size, FontWeight weight, [Color? color]) =>
-        style(_body, size, weight, color: color);
-    // Every slot is set, so no Material widget falls back to the thin default.
+        _style(_text, size, weight, color ?? colors.ink);
+    // Every slot is set, so no Material widget falls back to another face.
     return TextTheme(
       // Large readings: fixed-width digits keep numbers aligned.
-      displayLarge: display(
-        64,
-        1,
-      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-      displayMedium: display(45, 1.1),
-      displaySmall: display(36, 1.12),
-      headlineLarge: display(32, 1.12),
-      headlineMedium: display(28, 1.12),
-      headlineSmall: display(24, 1.15),
-      titleLarge: display(21, 1.2),
-      titleMedium: body(17, FontWeight.w800),
-      titleSmall: body(15, FontWeight.w800),
-      bodyLarge: body(16, FontWeight.w500),
-      bodyMedium: body(15, FontWeight.w500, colors.inkMuted),
-      bodySmall: body(13, FontWeight.w500, colors.inkMuted),
-      labelLarge: body(16, FontWeight.w800),
-      labelMedium: body(14, FontWeight.w700),
-      labelSmall: body(12, FontWeight.w700),
+      displayLarge: _style(_mono, 56, FontWeight.w500, colors.ink, height: 1),
+      displayMedium: heading(45, 1.1),
+      displaySmall: heading(36, 1.12),
+      headlineLarge: heading(32, 1.15),
+      headlineMedium: heading(28, 1.15),
+      headlineSmall: heading(24, 1.2),
+      titleLarge: heading(20, 1.25),
+      titleMedium: body(16, FontWeight.w600),
+      titleSmall: body(14, FontWeight.w600),
+      bodyLarge: body(16, FontWeight.w400),
+      bodyMedium: body(14, FontWeight.w400, colors.inkMuted),
+      bodySmall: body(13, FontWeight.w400, colors.inkMuted),
+      labelLarge: body(16, FontWeight.w600),
+      labelMedium: body(14, FontWeight.w500),
+      labelSmall: body(12, FontWeight.w500),
     );
   }
 }

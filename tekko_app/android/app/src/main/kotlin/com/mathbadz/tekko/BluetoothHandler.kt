@@ -1,5 +1,5 @@
 // Bluetooth radio state and Bluetooth LE scanning.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.annotation.SuppressLint
 import android.app.Activity

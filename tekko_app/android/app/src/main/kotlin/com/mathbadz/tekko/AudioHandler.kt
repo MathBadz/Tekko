@@ -1,5 +1,5 @@
 // Plays PCM audio through a chosen speaker and records from the microphone.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.annotation.SuppressLint
 import android.app.Activity

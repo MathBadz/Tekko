@@ -1,5 +1,5 @@
 // Wi-Fi connection details and nearby network scans.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.app.Activity
 import android.content.BroadcastReceiver

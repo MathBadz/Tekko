@@ -1,5 +1,5 @@
 // Device facts, battery and thermal state, vibration, and sharing.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.app.Activity
 import android.app.ActivityManager

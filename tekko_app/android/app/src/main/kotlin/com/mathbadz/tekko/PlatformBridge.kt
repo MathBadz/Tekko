@@ -1,5 +1,5 @@
 // Routes method calls from Dart to the handler for each hardware area.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.app.Activity
 import android.os.Handler

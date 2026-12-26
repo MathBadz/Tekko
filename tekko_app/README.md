@@ -22,10 +22,19 @@ flutter analyze
 flutter test
 ```
 
-## Before publishing
+## Release an Android build
 
-- Replace the placeholder app ID `com.example.tekko_app` on both platforms.
-- Set up Android release signing; it currently uses the debug key.
+Create the signing key once. It asks for a password, stores the key in `.keys` in your home folder, and writes `android/key.properties`, which Git ignores. Back up both: without them, installed copies cannot be updated.
+
+```
+pwsh tool/create_release_key.ps1
+flutter build apk --release --target-platform android-arm64
+```
+
+Only 64-bit builds are released: the storage benchmark has not been checked on 32-bit phones.
+
+## Still open
+
 - Build and test on a real iPhone. The iOS code has not been compiled yet.
 - Set benchmark references from a real phone. See [the methodology](docs/BENCHMARK_METHODOLOGY.md).
 

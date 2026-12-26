@@ -1,5 +1,5 @@
 // Asks for one permission at a time, when its test starts.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import android.Manifest
 import android.app.Activity

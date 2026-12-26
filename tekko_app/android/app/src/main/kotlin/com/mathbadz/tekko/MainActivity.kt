@@ -1,5 +1,5 @@
 // Entry point. Connects Flutter to the native test handlers.
-package com.example.tekko_app
+package com.mathbadz.tekko
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

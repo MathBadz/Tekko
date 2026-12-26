@@ -2,14 +2,16 @@
 
 const TOUCH_SQUARES = 6 * 13;
 
-// Each layer gets its thickness from copies of its outline stacked behind it.
+// Layers, buttons and raised parts get their thickness from copies of their outline stacked behind them.
 export function addThickness(phone) {
-  for (const layer of phone.querySelectorAll(".layer")) {
-    for (let depth = Number(layer.dataset.slices); depth > 0; depth--) {
+  for (const part of phone.querySelectorAll("[data-slices]")) {
+    const count = Number(part.dataset.slices);
+    part.style.setProperty("--slices", count);
+    for (let depth = count; depth > 0; depth--) {
       const slice = document.createElement("div");
       slice.className = "slice";
       slice.style.setProperty("--depth", depth);
-      layer.prepend(slice);
+      part.prepend(slice);
     }
   }
 }

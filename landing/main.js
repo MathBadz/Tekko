@@ -1,10 +1,10 @@
 // Hero touch grid and the faulty-pixel demonstration.
 
 const CELL = 44;
-const EMPTY = "#2a5f94";
-const FILLED = "#f2a521";
-// White text sits on these cells, and white on amber would be unreadable.
-const FILLED_UNDER_TEXT = "#0c3560";
+const EMPTY = "#34373c";
+const FILLED = "#c6f24e";
+// White text sits on these cells, and white on lime would be unreadable.
+const FILLED_UNDER_TEXT = "#3b4a16";
 const INSET = 3;
 
 function setUpTouchGrid(hero) {

@@ -112,7 +112,7 @@ class _RefreshRateTestScreenState extends State<RefreshRateTestScreen>
               ),
               child: const SizedBox.square(
                 dimension: 72,
-                child: ColoredBox(color: TekkoColors.kapton),
+                child: ColoredBox(color: TekkoColors.accent),
               ),
             ),
           ),

@@ -135,7 +135,7 @@ class Notice extends StatelessWidget {
       padding: const EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: TekkoColors.kapton, width: 1.5),
+        border: Border.all(color: context.colors.link, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

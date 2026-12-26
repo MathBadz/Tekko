@@ -225,8 +225,8 @@ class _ProgressStrip extends StatelessWidget {
   final Map<HardwareTest, TestResult> results;
 
   Color? _fill(TestOutcome? outcome) => switch (outcome) {
-    TestOutcome.passed => Colors.white,
-    TestOutcome.failed => TekkoColors.kapton,
+    TestOutcome.passed => TekkoColors.light.onMat,
+    TestOutcome.failed => TekkoColors.faultPixel,
     TestOutcome.skipped || null => null,
   };
 

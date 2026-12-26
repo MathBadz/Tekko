@@ -32,40 +32,44 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
   });
 
   static const light = TekkoColors(
-    ground: Color(0xFFF1F5F8),
+    ground: Color(0xFFF4F5F2),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF0E1C28),
-    inkMuted: Color(0xFF4D5E6D),
-    line: Color(0xFFD3DDE5),
-    unlit: Color(0xFFA9B9C6),
-    mat: Color(0xFF134B80),
-    matLine: Color(0xFF3A6E9F),
-    onMat: Color(0xFFFFFFFF),
-    onMatMuted: Color(0xFFC3D8EA),
-    link: Color(0xFF134B80),
-    pass: Color(0xFF16734A),
-    fail: Color(0xFFB92D26),
+    ink: Color(0xFF17181A),
+    inkMuted: Color(0xFF565A5E),
+    line: Color(0xFFDDE0D9),
+    unlit: Color(0xFFB4B8B0),
+    mat: Color(0xFF17181A),
+    matLine: Color(0xFF43464B),
+    onMat: Color(0xFFF4F5F2),
+    onMatMuted: Color(0xFFB9BDB4),
+    link: Color(0xFF4A6300),
+    pass: Color(0xFF1F7040),
+    fail: Color(0xFFC02B31),
   );
 
   static const dark = TekkoColors(
-    ground: Color(0xFF0B151E),
-    surface: Color(0xFF13212D),
-    ink: Color(0xFFE9F0F5),
-    inkMuted: Color(0xFF9DAFBE),
-    line: Color(0xFF273A4A),
-    unlit: Color(0xFF4C6376),
-    mat: Color(0xFF123F6B),
-    matLine: Color(0xFF38658F),
-    onMat: Color(0xFFFFFFFF),
-    onMatMuted: Color(0xFFBCD3E6),
-    link: Color(0xFF8CC1F0),
-    pass: Color(0xFF63CB95),
-    fail: Color(0xFFFF9087),
+    ground: Color(0xFF0E0F10),
+    surface: Color(0xFF191B1D),
+    ink: Color(0xFFECEEE9),
+    inkMuted: Color(0xFFA3A8A0),
+    line: Color(0xFF2E3134),
+    unlit: Color(0xFF54595F),
+    mat: Color(0xFF212326),
+    matLine: Color(0xFF4A4E54),
+    onMat: Color(0xFFF4F5F2),
+    onMatMuted: Color(0xFFB9BDB4),
+    link: Color(0xFFC6F24E),
+    pass: Color(0xFF5FCB8B),
+    fail: Color(0xFFFF8A8F),
   );
 
-  /// Kapton tape. The same in both themes because it always carries dark text.
-  static const kapton = Color(0xFFF2A521);
-  static const onKapton = Color(0xFF1B1300);
+  /// The lime accent. The same in both themes because it always carries dark
+  /// text or sits on the graphite header; on pale ground use [link] instead.
+  static const accent = Color(0xFFC6F24E);
+  static const onAccent = Color(0xFF17181A);
+
+  /// A failed test on the header, which is dark in both themes.
+  static const faultPixel = Color(0xFFFF5C61);
 
   final Color ground;
   final Color surface;
@@ -110,9 +114,10 @@ abstract final class TekkoTheme {
         ColorScheme.fromSeed(
           seedColor: colors.mat,
           brightness: brightness,
+          dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
         ).copyWith(
-          primary: TekkoColors.kapton,
-          onPrimary: TekkoColors.onKapton,
+          primary: TekkoColors.accent,
+          onPrimary: TekkoColors.onAccent,
           secondary: colors.link,
           surface: colors.ground,
           onSurface: colors.ink,
@@ -182,7 +187,7 @@ abstract final class TekkoTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: TekkoColors.kapton,
+        color: colors.link,
         linearTrackColor: colors.line,
       ),
     );

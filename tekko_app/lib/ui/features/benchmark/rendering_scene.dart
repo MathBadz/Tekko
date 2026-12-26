@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../domain/benchmark/benchmark_config.dart';
+import '../../core/tekko_theme.dart';
 
 class RenderingScene extends StatefulWidget {
   const RenderingScene({super.key, required this.onFinished});
@@ -82,15 +83,15 @@ class _ScenePainter extends CustomPainter {
   static const _curveCount = 36;
   static const _curvePoints = 48;
   static const _softCount = 14;
-  static const _blue = Color(0xFF134B80);
-  static const _amber = Color(0xFFF2A521);
+  static const _ground = TekkoColors.onAccent;
+  static const _accent = TekkoColors.accent;
 
   final ValueNotifier<double> time;
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = time.value;
-    canvas.drawRect(Offset.zero & size, Paint()..color = _blue);
+    canvas.drawRect(Offset.zero & size, Paint()..color = _ground);
     _paintSoftShapes(canvas, size, t);
     _paintCurves(canvas, size, t);
     _paintTiles(canvas, size, t);
@@ -138,7 +139,7 @@ class _ScenePainter extends CustomPainter {
     final shape = RRect.fromRectAndRadius(tile, const Radius.circular(5));
     final paint = Paint()
       ..shader = const LinearGradient(
-        colors: [_amber, Colors.white],
+        colors: [_accent, Colors.white],
       ).createShader(tile);
     for (var i = 0; i < _tileCount; i++) {
       final phase = i * 0.618;

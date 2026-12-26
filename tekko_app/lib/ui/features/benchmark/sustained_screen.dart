@@ -261,7 +261,7 @@ class _ChartPainter extends CustomPainter {
       )
       ..drawRect(
         Rect.fromCircle(center: point(loops.length - 1), radius: 5),
-        Paint()..color = TekkoColors.kapton,
+        Paint()..color = colors.ink,
       );
   }
 

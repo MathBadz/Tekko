@@ -1,5 +1,7 @@
 // Opens test screens, one at a time or as a guided check.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/camera.dart';
@@ -62,6 +64,17 @@ Widget _screenFor(HardwareTest test, GuidedStep? guided) => switch (test) {
   HardwareTest.chargingPort => ChargingTestScreen(guided: guided),
 };
 
+const _fadeIn = Duration(milliseconds: 220);
+const _fadeOut = Duration(milliseconds: 120);
+
+PageRoute<T> _fadeRoute<T>(Widget screen) => PageRouteBuilder<T>(
+  pageBuilder: (_, _, _) => screen,
+  transitionDuration: _fadeIn,
+  reverseTransitionDuration: _fadeOut,
+  transitionsBuilder: (_, animation, _, child) =>
+      FadeTransition(opacity: animation, child: child),
+);
+
 /// Answers once the screen is gone and has let go of its hardware. Opening the
 /// next test sooner would let the last one release what the new one just took.
 Future<bool?> openTest(
@@ -69,9 +82,11 @@ Future<bool?> openTest(
   HardwareTest test, {
   GuidedStep? guided,
 }) async {
-  final route = MaterialPageRoute<bool>(
-    builder: (_) => _screenFor(test, guided),
-  );
+  final screen = _screenFor(test, guided);
+  // Steps of a guided check fade into each other; a single test opens as usual.
+  final route = guided == null
+      ? MaterialPageRoute<bool>(builder: (_) => screen)
+      : _fadeRoute<bool>(screen);
   final isFinished = await Navigator.of(context).push(route);
   await route.completed;
   return isFinished;
@@ -80,8 +95,14 @@ Future<bool?> openTest(
 /// Runs every planned test that has no result yet, then opens the report. Going
 /// back pauses the check; starting again continues from the same test.
 Future<void> runGuidedCheck(BuildContext context) async {
+  final navigator = Navigator.of(context);
   final checks = AppScope.of(context).checks;
   final tests = checks.current.planned;
+  // A blank page under every test, so the menu never shows between two of them.
+  final backdrop = _fadeRoute<void>(
+    const PopScope(canPop: false, child: Scaffold()),
+  );
+  unawaited(navigator.push(backdrop));
   for (final (index, test) in tests.indexed) {
     if (checks.current.results.containsKey(test)) continue;
     final isFinished = await openTest(
@@ -89,9 +110,13 @@ Future<void> runGuidedCheck(BuildContext context) async {
       test,
       guided: GuidedStep(index + 1, tests.length),
     );
-    if (isFinished != true || !context.mounted) return;
+    if (!context.mounted) return;
+    if (isFinished != true) {
+      if (backdrop.isCurrent) navigator.pop();
+      return;
+    }
   }
-  await Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const ReportScreen()));
+  await navigator.pushReplacement(
+    MaterialPageRoute<void>(builder: (_) => const ReportScreen()),
+  );
 }

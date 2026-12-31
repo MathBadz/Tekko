@@ -50,9 +50,6 @@ final class PlatformBridge {
     case "device.preferFastestDisplay":
       // Info.plist already lets Flutter use the fastest rate on iPhone.
       result(nil)
-    case "device.claimScreenEdges":
-      // iPhone has no system gesture on the side edges.
-      result(nil)
     case "device.vibrate":
       try device.vibrate(milliseconds: call.arguments as? Int ?? 0)
       result(nil)

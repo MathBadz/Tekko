@@ -95,10 +95,6 @@ class PlatformService {
   Future<void> preferFastestDisplay({required bool enabled}) =>
       _call('device.preferFastestDisplay', enabled);
 
-  /// Lets a full-screen test receive touches that start at the side edges.
-  Future<void> claimScreenEdges({required bool enabled}) =>
-      _call('device.claimScreenEdges', enabled);
-
   Future<void> vibrate(Duration duration) =>
       _call('device.vibrate', duration.inMilliseconds);
 

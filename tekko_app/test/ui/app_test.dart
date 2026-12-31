@@ -352,11 +352,23 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.byType(TouchCanvas), findsNothing);
-    expect(
-      platform.calls,
-      containsAllInOrder(['claimScreenEdges.true', 'claimScreenEdges.false']),
-    );
     expect(find.text('Pass'), findsOneWidget);
+  });
+
+  testWidgets('two back swipes stop the touch test', (tester) async {
+    await start(tester);
+    await openTest(tester, HardwareTest.touch);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.text('Swipe back to stop'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Swipe back again to stop'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(TouchCanvas), findsNothing);
+    expect(find.textContaining('squares did not respond'), findsOneWidget);
   });
 
   testWidgets('screens fit a small phone with large text', (tester) async {

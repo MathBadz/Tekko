@@ -56,8 +56,6 @@ class PlatformBridge(
                 "device.keepAwake" -> result.success(device.keepAwake(call.arguments as Boolean))
                 "device.preferFastestDisplay" ->
                     result.success(device.preferFastestDisplay(call.arguments as Boolean))
-                "device.claimScreenEdges" ->
-                    result.success(device.claimScreenEdges(call.arguments as Boolean))
                 "device.vibrate" -> result.success(device.vibrate((call.arguments as Int).toLong()))
                 "device.share" -> result.success(device.share(call.arguments as String))
                 "device.openSettings" -> result.success(device.openSettings())

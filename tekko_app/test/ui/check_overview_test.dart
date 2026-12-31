@@ -7,6 +7,7 @@ import 'package:tekko_app/domain/models/hardware_test.dart';
 import 'package:tekko_app/domain/models/test_result.dart';
 import 'package:tekko_app/ui/core/tekko_theme.dart';
 import 'package:tekko_app/ui/features/battery/capacity_bar.dart';
+import 'package:tekko_app/ui/features/home/home_screen.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_platform.dart';
@@ -29,6 +30,24 @@ void main() {
     for (final left in ['9 left', '4 left', '10 left']) {
       expect(find.text(left), findsOneWidget);
     }
+  });
+
+  testWidgets('the menu stays hidden between guided tests', (tester) async {
+    await startApp(tester, platform);
+    await open(tester, 'Full check');
+    await tester.tap(find.text('Skip'));
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(HomeScreen), findsNothing);
+    }
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Test 2 of ${HardwareTest.values.length}'),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('a manual check has no next part', (tester) async {

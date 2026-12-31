@@ -7,12 +7,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Rect
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.StatFs
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -79,18 +80,6 @@ class DeviceHandler(private val activity: Activity) {
         return null
     }
 
-    /**
-     * Stops the back gesture from taking touches that start at the side edges.
-     * Android only allows this for the full height while the system bars are hidden.
-     */
-    fun claimScreenEdges(enabled: Boolean): Nothing? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        val view = activity.window.decorView
-        view.systemGestureExclusionRects =
-            if (enabled) listOf(Rect(0, 0, view.width, view.height)) else emptyList()
-        return null
-    }
-
     fun conditions(): Map<String, Any?> {
         val memory = ActivityManager.MemoryInfo()
         (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
@@ -143,15 +132,28 @@ class DeviceHandler(private val activity: Activity) {
         if (!vibrator.hasVibrator()) {
             throw UnsupportedHardwareException("This device has no vibration motor.")
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        buzzAsAlarm(vibrator, milliseconds)
+        return null
+    }
+
+    // Filed as an alarm, so turning touch feedback off does not silence the
+    // motor under test and make a working one look broken.
+    @Suppress("DEPRECATION")
+    private fun buzzAsAlarm(vibrator: Vibrator, milliseconds: Long) {
+        val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            vibrator.vibrate(milliseconds, alarm)
+            return
+        }
+        val buzz = VibrationEffect.createOneShot(milliseconds, VibrationEffect.DEFAULT_AMPLITUDE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(
-                VibrationEffect.createOneShot(milliseconds, VibrationEffect.DEFAULT_AMPLITUDE),
+                buzz,
+                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM),
             )
         } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(milliseconds)
+            vibrator.vibrate(buzz, alarm)
         }
-        return null
     }
 
     fun share(text: String): Nothing? {

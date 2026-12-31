@@ -279,10 +279,6 @@ class FakePlatform implements PlatformService {
   Future<void> preferFastestDisplay({required bool enabled}) async {}
 
   @override
-  Future<void> claimScreenEdges({required bool enabled}) async =>
-      calls.add('claimScreenEdges.$enabled');
-
-  @override
   Future<void> startBluetoothScan() async => calls.add('startScan');
 
   @override

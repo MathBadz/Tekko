@@ -30,11 +30,7 @@ class _TouchTestScreenState extends State<TouchTestScreen> {
   };
 
   Future<void> _open() async {
-    final platform = AppScope.of(context).platform;
-    await platform.claimScreenEdges(enabled: true);
-    if (!mounted) return;
     final grid = await openFullScreen<TouchGrid>(context, const TouchCanvas());
-    await platform.claimScreenEdges(enabled: false);
     if (!mounted || grid == null) return;
     if (grid.isComplete) {
       AppScope.of(
@@ -87,11 +83,17 @@ class _TouchCanvasState extends State<TouchCanvas> {
   /// How long to wait without progress before offering a way out.
   static const _stuckAfter = Duration(seconds: 4);
 
+  /// How long a first back swipe waits for the second.
+  static const _secondSwipeWithin = Duration(seconds: 4);
+
   TouchGrid? _grid;
   Size? _size;
   final _lastPoint = <int, Offset>{};
   Timer? _stuckTimer;
   bool _isStuck = false;
+  Timer? _leaveTimer;
+  bool _isLeaving = false;
+  bool _hasTouched = false;
 
   @override
   void initState() {
@@ -102,8 +104,22 @@ class _TouchCanvasState extends State<TouchCanvas> {
   @override
   void dispose() {
     _stuckTimer?.cancel();
+    _leaveTimer?.cancel();
     _grid?.dispose();
     super.dispose();
+  }
+
+  /// One swipe can be a stroke that began at the edge, so it takes two.
+  void _backSwiped() {
+    if (_isLeaving) {
+      _finish();
+      return;
+    }
+    setState(() => _isLeaving = true);
+    _leaveTimer = Timer(
+      _secondSwipeWithin,
+      () => setState(() => _isLeaving = false),
+    );
   }
 
   void _restartTimer() {
@@ -121,6 +137,7 @@ class _TouchCanvasState extends State<TouchCanvas> {
   }
 
   void _touch(PointerEvent event) {
+    if (!_hasTouched) setState(() => _hasTouched = true);
     final grid = _grid!;
     final before = grid.missed;
     final from = _lastPoint[event.pointer] ?? event.localPosition;
@@ -144,8 +161,10 @@ class _TouchCanvasState extends State<TouchCanvas> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    // Swiping from the edge is part of the test, not a request to leave.
     canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _backSwiped();
+    },
     child: Material(
       color: context.colors.mat,
       child: LayoutBuilder(
@@ -162,6 +181,12 @@ class _TouchCanvasState extends State<TouchCanvas> {
                 onPointerCancel: (event) => _lastPoint.remove(event.pointer),
                 child: CustomPaint(painter: _GridPainter(grid, context.colors)),
               ),
+              if (_isLeaving || !_hasTouched)
+                _Hint(
+                  _isLeaving
+                      ? 'Swipe back again to stop'
+                      : 'Swipe back to stop',
+                ),
               if (_isStuck)
                 Center(
                   child: FilledButton(
@@ -176,6 +201,30 @@ class _TouchCanvasState extends State<TouchCanvas> {
             ],
           );
         },
+      ),
+    ),
+  );
+}
+
+/// Words over the grid that let touches through to the squares beneath.
+class _Hint extends StatelessWidget {
+  const _Hint(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Align(
+      alignment: const Alignment(0, -0.5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: Space.cardRadius,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.m),
+          child: Text(message, style: context.type.labelLarge),
+        ),
       ),
     ),
   );

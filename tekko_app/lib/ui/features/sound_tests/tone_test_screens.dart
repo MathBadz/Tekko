@@ -168,7 +168,8 @@ class _VibrationTestScreenState extends State<VibrationTestScreen>
       canJudge: _model.hasVibrated,
       instructions:
           'Hold the phone. The vibration should feel firm, with no '
-          'rattle.',
+          'rattle. If you feel nothing, check that vibration is on in the '
+          'phone settings before you fail it.',
       children: [
         OutlinedButton.icon(
           onPressed: _model.vibrate,

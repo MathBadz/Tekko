@@ -177,4 +177,18 @@ void main() {
     expect(reading.hertz.round(), 120);
     expect(reading.latePercent, closeTo(100 / 120, 0.01));
   });
+
+  test('a guided check knows which part is next', () {
+    final check = _check({
+      HardwareTest.values.first: TestOutcome.skipped,
+    }).copyWith(mode: CheckMode.full);
+    expect(check.next, HardwareTest.values[1]);
+    expect(check.copyWith(mode: CheckMode.manual).next, isNull);
+    expect(_check({}).next, isNull);
+  });
+
+  test('faults are counted in words', () {
+    expect(DeviceCheck.faultCount(1), '1 fault');
+    expect(DeviceCheck.faultCount(3), '3 faults');
+  });
 }

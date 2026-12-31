@@ -3,6 +3,7 @@ package com.mathbadz.tekko
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -40,8 +41,13 @@ class DeviceHandler(private val activity: Activity) {
             "filesDirectory" to activity.filesDir.path,
             "cacheDirectory" to activity.cacheDir.path,
             "isEmulator" to (Build.HARDWARE == "ranchu" || Build.HARDWARE == "goldfish"),
+            "appVersion" to appVersion(),
         )
     }
+
+    @Suppress("DEPRECATION")
+    private fun appVersion(): String? =
+        activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
 
     private fun chipName(): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return Build.HARDWARE
@@ -151,6 +157,18 @@ class DeviceHandler(private val activity: Activity) {
     fun share(text: String): Nothing? {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         activity.startActivity(Intent.createChooser(send, null))
+        return null
+    }
+
+    fun openLink(link: String): Nothing? {
+        val address = Uri.parse(link)
+        // SENDTO reaches mail apps only, not everything that can share text.
+        val action = if (address.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+        try {
+            activity.startActivity(Intent(action, address))
+        } catch (error: ActivityNotFoundException) {
+            throw UnsupportedHardwareException("No app on this phone can open that.")
+        }
         return null
     }
 

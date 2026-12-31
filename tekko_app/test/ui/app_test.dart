@@ -63,7 +63,8 @@ void main() {
     await open(tester, 'Manual check');
     expect(find.text('Earpiece'), findsOneWidget);
     expect(find.textContaining('0 of 25 tested'), findsOneWidget);
-    await open(tester, 'Change');
+    // The mode's name opens the choice again.
+    await open(tester, 'Manual check');
     expect(find.text('What do you want to check?'), findsOneWidget);
     await open(tester, 'Keep Manual check');
     expect(find.text('Earpiece'), findsOneWidget);

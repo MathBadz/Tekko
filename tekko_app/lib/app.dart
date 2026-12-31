@@ -1,13 +1,16 @@
-// Root widget: loads device facts, then shows the home screen.
+// Root widget: loads device facts and saved data, then shows the home screen.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'data/repositories/check_repository.dart';
+import 'data/repositories/settings_repository.dart';
 import 'data/services/compute_benchmark.dart';
 import 'data/services/latency_service.dart';
 import 'data/services/memory_check.dart';
 import 'data/services/platform_service.dart';
 import 'data/services/storage_check.dart';
+import 'domain/models/app_settings.dart';
 import 'ui/core/app_scope.dart';
 import 'ui/core/tekko_theme.dart';
 import 'ui/core/widgets.dart';
@@ -34,40 +37,82 @@ class TekkoApp extends StatefulWidget {
 }
 
 class _TekkoAppState extends State<TekkoApp> {
-  late final Future<CheckRepository> _checks = _load();
+  late final Future<(CheckRepository, SettingsRepository)> _saved = _load();
 
-  Future<CheckRepository> _load() async {
-    final checks = CheckRepository(device: await widget.platform.deviceInfo());
+  Future<(CheckRepository, SettingsRepository)> _load() async {
+    final device = await widget.platform.deviceInfo();
+    final checks = CheckRepository(device: device);
+    final settings = SettingsRepository(directory: device.filesDirectory);
     await checks.load();
-    return checks;
+    await settings.load();
+    return (checks, settings);
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
-    future: _checks,
+    future: _saved,
     builder: (context, snapshot) {
-      final checks = snapshot.data;
-      if (checks == null) return _app(_StartUp(error: snapshot.error));
+      final saved = snapshot.data;
+      if (saved == null) return _app(_StartUp(error: snapshot.error));
+      final (checks, settings) = saved;
       // Above the navigator so every pushed screen can reach it.
       return AppScope(
         platform: widget.platform,
         checks: checks,
+        settings: settings,
         latency: widget.latency,
         memoryCheck: widget.memoryCheck,
         storageCheck: widget.storageCheck,
         compute: widget.compute,
-        child: _app(const HomeScreen()),
+        child: ListenableBuilder(
+          listenable: settings,
+          builder: (context, _) =>
+              _app(const HomeScreen(), settings.settings.theme),
+        ),
       );
     },
   );
 
-  Widget _app(Widget home) => MaterialApp(
-    title: 'Tekko',
-    debugShowCheckedModeBanner: false,
-    theme: TekkoTheme.light(),
-    darkTheme: TekkoTheme.dark(),
-    home: home,
-  );
+  Widget _app(Widget home, [ThemeChoice theme = ThemeChoice.system]) =>
+      MaterialApp(
+        title: 'Tekko',
+        debugShowCheckedModeBanner: false,
+        theme: TekkoTheme.light(),
+        darkTheme: TekkoTheme.dark(),
+        themeMode: switch (theme) {
+          ThemeChoice.system => ThemeMode.system,
+          ThemeChoice.light => ThemeMode.light,
+          ThemeChoice.dark => ThemeMode.dark,
+        },
+        builder: (context, child) => _SystemBars(child: child!),
+        home: home,
+      );
+}
+
+/// Keeps the status and navigation icons readable on whichever theme is shown,
+/// which may not be the one the phone is set to.
+class _SystemBars extends StatelessWidget {
+  const _SystemBars({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = Theme.of(context).brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: icons,
+        // iPhone names the background instead of the icons.
+        statusBarBrightness: Theme.of(context).brightness,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: icons,
+      ),
+      child: child,
+    );
+  }
 }
 
 class _StartUp extends StatelessWidget {

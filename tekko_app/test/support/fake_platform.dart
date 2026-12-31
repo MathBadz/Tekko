@@ -89,6 +89,10 @@ class FakePlatform implements PlatformService {
   /// When true, the microphone hears whatever the speaker plays.
   bool hearsSpeaker = true;
   String? sharedText;
+
+  /// Addresses handed to other apps, and whether any app takes them.
+  final openedLinks = <String>[];
+  bool opensLinks = true;
   Int16List _played = Int16List(0);
   DateTime? _recordingStarted;
   DateTime? _playStarted;
@@ -100,6 +104,7 @@ class FakePlatform implements PlatformService {
     osName: 'Android',
     osVersion: '16',
     cores: 2,
+    appVersion: '1.3.0',
     filesDirectory: directory.path,
     cacheDirectory: directory.path,
     ramBytes: 8000000000,
@@ -256,6 +261,12 @@ class FakePlatform implements PlatformService {
 
   @override
   Future<void> shareText(String text) async => sharedText = text;
+
+  @override
+  Future<void> openLink(String link) async {
+    if (!opensLinks) throw const HardwareUnavailable('No app can open that.');
+    openedLinks.add(link);
+  }
 
   @override
   Future<void> keepAwake({required bool enabled}) async =>

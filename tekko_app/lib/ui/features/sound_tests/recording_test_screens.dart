@@ -48,8 +48,8 @@ class _MicrophoneTestScreenState extends State<MicrophoneTestScreen>
         },
         instructions:
             'Record ${MicrophoneViewModel.recordFor.inSeconds} seconds '
-            'of speech, then listen to it. It should be clear, without '
-            'crackling or a muffled sound. The clip is not saved.',
+            'of speech and play it back. It should be clear, not '
+            'crackling or muffled. The clip is not saved.',
         children: [
           OutlinedButton.icon(
             onPressed: isBusy ? null : _model.start,
@@ -150,8 +150,8 @@ class _AudioLoopTestScreenState extends State<AudioLoopTestScreen>
             _toneLabel(index): d.isDetected ? 'Heard' : 'Not heard',
         },
         instructions:
-            'Set the volume to about three quarters and put the phone on '
-            'the bench. It plays three tones and listens for them.',
+            'Volume at three quarters, phone flat on the bench. It plays '
+            'three tones and listens for them.',
         children: [
           OutlinedButton.icon(
             onPressed: _model.isRunning ? null : _model.run,

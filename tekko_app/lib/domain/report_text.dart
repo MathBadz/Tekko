@@ -4,10 +4,11 @@ import 'benchmark/benchmark_report.dart';
 import 'models/device_check.dart';
 import 'models/hardware_test.dart';
 
-String buildReportText(DeviceCheck check) {
-  final buffer = StringBuffer()
-    ..writeln('Tekko phone check')
-    ..writeln('${check.deviceName}, ${check.osLabel}');
+/// [shopName] says who did the check, and is left out when empty.
+String buildReportText(DeviceCheck check, {String shopName = ''}) {
+  final buffer = StringBuffer()..writeln('Tekko phone check');
+  if (shopName.isNotEmpty) buffer.writeln('Checked by $shopName');
+  buffer.writeln('${check.deviceName}, ${check.osLabel}');
   if (check.jobReference.isNotEmpty) {
     buffer.writeln('Job: ${check.jobReference}');
   }

@@ -86,10 +86,10 @@ class _CameraTestScreenState extends State<CameraTestScreen>
         measurements: _measurements,
         canJudge: _model.hasPhoto,
         instructions: _isFront
-            ? 'Wipe the glass, take a photo of your face, and look for blur, '
-                  'spots, lines, or odd colours.'
-            : 'Point at something with fine detail and take a photo. Look for '
-                  'blur, spots, lines, or odd colours.',
+            ? 'Wipe the glass and take a selfie. Look for blur, spots, '
+                  'lines, or odd colours.'
+            : 'Photograph something with fine detail. Look for blur, spots, '
+                  'lines, or odd colours.',
         children: [
           if (_model.cameras.length > 1) ...[
             _cameraChoice(),

@@ -71,13 +71,20 @@ class DeviceCheck {
 
   int get remaining => planned.length - done;
 
+  /// The part a guided check opens next.
+  HardwareTest? get next => (mode?.isGuided ?? false)
+      ? planned.where((test) => !results.containsKey(test)).firstOrNull
+      : null;
+
+  /// How a number of failed tests is written.
+  static String faultCount(int count) =>
+      count == 1 ? '1 fault' : '$count faults';
+
   /// One plain sentence that sums up the hardware tests.
   String get headline {
     final failed = count(TestOutcome.failed);
     if (results.isEmpty) return 'No tests run yet';
-    if (failed > 0) {
-      return failed == 1 ? '1 fault found' : '$failed faults found';
-    }
+    if (failed > 0) return '${faultCount(failed)} found';
     final untested = remaining + count(TestOutcome.skipped);
     if (untested > 0) return 'No faults so far, $untested not tested';
     return mode == CheckMode.basic

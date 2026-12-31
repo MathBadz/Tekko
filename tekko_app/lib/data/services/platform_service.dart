@@ -106,6 +106,9 @@ class PlatformService {
 
   Future<void> openSettings() => _call('device.openSettings');
 
+  /// Hands a web address or mail draft to whichever app opens it.
+  Future<void> openLink(String link) => _call('device.openLink', link);
+
   Future<PermissionState> requestPermission(AppPermission permission) async {
     final state = await _call<String>('permission.request', permission.name);
     return PermissionState.values.asNameMap()[state] ?? PermissionState.denied;

@@ -8,6 +8,7 @@ import '../../../domain/models/device_check.dart';
 import '../../core/app_scope.dart';
 import '../../core/part_map/part_layout.dart';
 import '../../core/tekko_theme.dart';
+import '../../core/widgets.dart';
 import '../report/report_screen.dart';
 import 'check_overview.dart';
 import 'home_header.dart';
@@ -78,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       children: [
                         HomeHeader(device: checks.device),
-                        const SizedBox(height: Space.m),
+                        SizedBox(height: isChoosing ? Space.m : Space.xs),
                         if (isChoosing)
                           ModeChooser(
                             current: _isChanging ? mode : null,
@@ -112,40 +113,31 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _actions(DeviceCheck check) {
     final isGuiding = (check.mode?.isGuided ?? false) && check.remaining > 0;
     final count = check.remaining;
-    return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(20, Space.s, 20, Space.m),
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: Space.maxContentWidth - 40,
+    return BottomActions(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(
+            onPressed: isGuiding
+                ? () => runGuidedCheck(context)
+                : check.results.isEmpty
+                ? null
+                : _openReport,
+            child: Text(
+              !isGuiding
+                  ? 'View report'
+                  : check.done == 0
+                  ? 'Start check, $count tests'
+                  : 'Next: ${check.next!.label}',
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FilledButton(
-                onPressed: isGuiding
-                    ? () => runGuidedCheck(context)
-                    : check.results.isEmpty
-                    ? null
-                    : _openReport,
-                child: Text(
-                  !isGuiding
-                      ? 'View report'
-                      : check.done == 0
-                      ? 'Start check, $count tests'
-                      : 'Continue check, $count left',
-                ),
-              ),
-              if (isGuiding && check.results.isNotEmpty)
-                TextButton(
-                  onPressed: _openReport,
-                  child: const Text('View report so far'),
-                ),
-            ],
-          ),
-        ),
+          if (isGuiding && check.results.isNotEmpty)
+            TextButton(
+              onPressed: _openReport,
+              child: const Text('View report so far'),
+            ),
+        ],
       ),
     );
   }

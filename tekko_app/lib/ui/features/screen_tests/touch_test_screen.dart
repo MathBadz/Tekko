@@ -55,8 +55,8 @@ class _TouchTestScreenState extends State<TouchTestScreen> {
       canJudge: result != null,
       measurements: result == null ? null : () => _measure(result),
       instructions:
-          'Drag a finger over the whole screen, right into the corners. '
-          'The test passes by itself once every square is filled.',
+          'Drag a finger over the whole screen, into the corners. It '
+          'passes once every square is filled.',
       children: [
         OutlinedButton.icon(
           onPressed: _open,

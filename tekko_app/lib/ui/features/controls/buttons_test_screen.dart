@@ -54,8 +54,8 @@ class _ButtonsTestScreenState extends State<ButtonsTestScreen>
           button.label: _model.hasPressed(button) ? 'Pressed' : 'Not detected',
       },
       instructions:
-          'Press volume up and volume down. Then press power to turn the '
-          'screen off, press it again, and unlock to come back.',
+          'Press volume up and down. Then turn the screen off and on '
+          'with power, and unlock.',
       children: [
         ReadingPanel(
           children: [

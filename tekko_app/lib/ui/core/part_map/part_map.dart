@@ -112,7 +112,7 @@ class _PartName extends StatelessWidget {
       LabelSide.right => CrossAxisAlignment.start,
       LabelSide.below || LabelSide.onPart => CrossAxisAlignment.center,
     };
-    final isMarked = look == PartLook.failed || look == PartLook.toDo;
+    final isMarked = look == PartLook.failed || look == PartLook.next;
     return MergeSemantics(
       child: Semantics(
         button: true,

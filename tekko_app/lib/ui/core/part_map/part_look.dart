@@ -13,6 +13,9 @@ enum PartLook {
   skipped('Skipped'),
   toDo('To do'),
 
+  /// The part a guided check opens next.
+  next('Next'),
+
   /// Outside a basic check. It can still be tested.
   extra('Not in basic'),
 
@@ -32,14 +35,19 @@ enum PartLook {
         TestOutcome.passed => passed,
         TestOutcome.failed => failed,
         TestOutcome.skipped => skipped,
-        null => check.planned.contains(test) ? toDo : extra,
+        null =>
+          check.next == test
+              ? next
+              : check.planned.contains(test)
+              ? toDo
+              : extra,
       };
 
   Color color(TekkoColors colors) => switch (this) {
     passed => colors.pass,
     failed => colors.fail,
-    toDo || highlighted => colors.accent,
-    skipped || extra => colors.inkMuted,
+    next || highlighted => colors.accent,
+    toDo || skipped || extra => colors.inkMuted,
     plain => colors.outline,
   };
 }

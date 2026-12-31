@@ -34,6 +34,7 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
     required this.mat,
     required this.matLine,
     required this.matAccent,
+    required this.warn,
   });
 
   static const light = TekkoColors(
@@ -53,6 +54,7 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
     mat: _mat,
     matLine: _matLine,
     matAccent: _matAccent,
+    warn: Color(0xFF8A5300),
   );
 
   static const dark = TekkoColors(
@@ -72,6 +74,7 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
     mat: _mat,
     matLine: _matLine,
     matAccent: _matAccent,
+    warn: Color(0xFFF2B45A),
   );
 
   // The full-screen tests look the same in both themes.
@@ -107,6 +110,9 @@ class TekkoColors extends ThemeExtension<TekkoColors> {
   final Color mat;
   final Color matLine;
   final Color matAccent;
+
+  /// A reading worth a second look that is not yet a verdict.
+  final Color warn;
 
   @override
   TekkoColors copyWith() => this;
@@ -176,8 +182,8 @@ abstract final class TekkoTheme {
         foregroundColor: colors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
-        titleTextStyle: figures(colors.inkMuted),
+        centerTitle: false,
+        titleTextStyle: text.headlineSmall,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

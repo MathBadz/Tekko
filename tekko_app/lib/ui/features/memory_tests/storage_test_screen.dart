@@ -75,8 +75,8 @@ class _StorageTestScreenState extends State<StorageTestScreen>
         canJudge: result?.passed ?? false,
         measurements: () => integrityMeasurements(result),
         instructions:
-            'Saves a large test file, reads it back from the storage chip, '
-            'and compares every byte. The file is deleted afterwards.',
+            'Writes a large file, reads it back from the chip, compares '
+            'every byte, then deletes it.',
         children: [
           ReadingPanel(
             children: [

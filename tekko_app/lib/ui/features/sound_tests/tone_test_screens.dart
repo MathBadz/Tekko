@@ -21,9 +21,8 @@ class SpeakersTestScreen extends StatelessWidget {
     guided: guided,
     tones: const [TestTone.left, TestTone.right, TestTone.sweep],
     instructions:
-        'Turn the volume up and disconnect Bluetooth audio. Play each '
-        'tone and check that it is clear and comes from the right end. A phone '
-        'with one speaker plays both from the same place.',
+        'Volume up, Bluetooth off. Each tone should be clear and come '
+        'from its own end.',
   );
 }
 
@@ -38,8 +37,8 @@ class EarpieceTestScreen extends StatelessWidget {
     guided: guided,
     tones: const [TestTone.earpiece],
     instructions:
-        'The tone should be quiet and come only from the slot above '
-        'the screen. If it is loud, it is playing from the main speaker.',
+        'The tone should be quiet, from the slot above the screen '
+        'only. Loud means the main speaker is playing it.',
   );
 }
 
@@ -89,6 +88,13 @@ class _ToneTestScreenState extends State<_ToneTestScreen> with OwnsListenables {
               ),
           ],
         ),
+        if (widget.test == HardwareTest.speakers) ...[
+          const SizedBox(height: Space.s),
+          Text(
+            'A phone with one speaker plays both from the same place',
+            style: context.type.bodySmall,
+          ),
+        ],
       ],
     ),
   );
@@ -161,8 +167,8 @@ class _VibrationTestScreenState extends State<VibrationTestScreen>
       viewModel: _model,
       canJudge: _model.hasVibrated,
       instructions:
-          'Hold the phone in your hand. The vibration should feel firm, '
-          'with no rattle from a loose part.',
+          'Hold the phone. The vibration should feel firm, with no '
+          'rattle.',
       children: [
         OutlinedButton.icon(
           onPressed: _model.vibrate,

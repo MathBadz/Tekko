@@ -71,8 +71,7 @@ class _ProximityTestScreenState extends State<ProximityTestScreen>
                 : 'Did not change',
         },
         instructions:
-            'Cover the top of the screen, near the earpiece, with your hand. '
-            'Then take it away.',
+            'Cover the top of the screen by the earpiece, then uncover it.',
         children: [
           if (isMissing)
             const Notice(

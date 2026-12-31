@@ -64,6 +64,17 @@ final class PlatformBridge {
         UIApplication.shared.open(url)
       }
       result(nil)
+    case "device.openLink":
+      guard let url = URL(string: call.arguments as? String ?? "") else {
+        throw UnsupportedHardwareError(message: "That address could not be read.")
+      }
+      UIApplication.shared.open(url) { opened in
+        result(
+          opened
+            ? nil
+            : FlutterError(
+              code: "unsupported", message: "No app on this phone can open that.", details: nil))
+      }
     case "permission.request":
       permissions.request(call.arguments as? String ?? "") { result($0) }
     case "audio.play":

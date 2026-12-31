@@ -9,18 +9,10 @@ import 'part_look.dart';
 import 'phone_painter.dart';
 
 class PartCloseUp extends StatelessWidget {
-  const PartCloseUp(
-    this.test, {
-    super.key,
-    this.look = PartLook.highlighted,
-    this.wholePhone = false,
-  });
+  const PartCloseUp(this.test, {super.key, this.look = PartLook.highlighted});
 
   final HardwareTest test;
   final PartLook look;
-
-  /// Shows where on the phone the part is, for a thumbnail.
-  final bool wholePhone;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -31,13 +23,12 @@ class PartCloseUp extends StatelessWidget {
         colors: context.colors,
         lookOf: (other) => other == test ? look : PartLook.plain,
         focus: test,
-        wholePhone: wholePhone,
       ),
     ),
   );
 }
 
-/// The front of the phone with nothing marked.
+/// The front of the phone and its parts, with nothing marked.
 class PhoneOutline extends StatelessWidget {
   const PhoneOutline({super.key});
 

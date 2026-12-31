@@ -60,8 +60,8 @@ class _SimTestScreenState extends State<SimTestScreen> with OwnsListenables {
         canJudge: status?.hasCard ?? false,
         measurements: _measurements,
         instructions:
-            'Put in a SIM card, and move it to the other slot if there is '
-            'one. A short call is the surest proof the line works.',
+            'Insert a SIM and try each slot. A short call is the surest '
+            'proof.',
         children: [if (status != null) ..._readings(status)],
       );
     },

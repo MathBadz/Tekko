@@ -75,8 +75,8 @@ class _ChargingTestScreenState extends State<ChargingTestScreen>
         canJudge: _model.sawCable,
         measurements: _measurements,
         instructions:
-            'Plug a charger into the phone, then run the wiggle check while '
-            'gently moving the plug.',
+            'Plug in a charger, then run the wiggle check while gently '
+            'moving the plug.',
         children: [
           if (reading != null && !reading.isPlugged) ...[
             const Notice(

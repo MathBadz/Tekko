@@ -123,12 +123,12 @@ class Notice extends StatelessWidget {
       padding: const EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.colors.accent, width: 1.5),
+        border: Border.all(color: context.colors.warn, width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: context.colors.accent),
+          Icon(Icons.warning_amber_rounded, color: context.colors.warn),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -164,6 +164,25 @@ class PageBody extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, Space.s, 20, Space.l),
         children: children,
+      ),
+    ),
+  );
+}
+
+/// A page's main actions, pinned within reach and not stretched on tablets.
+class BottomActions extends StatelessWidget {
+  const BottomActions({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    minimum: const EdgeInsets.fromLTRB(20, Space.s, 20, Space.m),
+    child: Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: Space.maxContentWidth - 40),
+        child: child,
       ),
     ),
   );

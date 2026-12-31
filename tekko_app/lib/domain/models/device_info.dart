@@ -14,6 +14,7 @@ class DeviceInfo {
     this.storageTotalBytes,
     this.maxRefreshRate,
     this.isEmulator = false,
+    this.appVersion,
   });
 
   factory DeviceInfo.fromMap(Map<Object?, Object?> map) => DeviceInfo(
@@ -29,6 +30,7 @@ class DeviceInfo {
     storageTotalBytes: map['storageTotalBytes'] as int?,
     maxRefreshRate: (map['maxRefreshRate'] as num?)?.toDouble(),
     isEmulator: map['isEmulator'] as bool? ?? false,
+    appVersion: map['appVersion'] as String?,
   );
 
   final String manufacturer;
@@ -43,6 +45,9 @@ class DeviceInfo {
   final int? storageTotalBytes;
   final double? maxRefreshRate;
   final bool isEmulator;
+
+  /// The version of Tekko itself.
+  final String? appVersion;
 
   String get displayName {
     if (manufacturer.isEmpty ||

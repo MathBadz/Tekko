@@ -71,8 +71,8 @@ class _BiometricTestScreenState extends State<BiometricTestScreen>
             'Not recognised': '${attempt.rejections}',
         },
         instructions:
-            'Try a finger or face that is set up on this phone. Android '
-            'chooses the sensor, and keeps some face unlock to itself.',
+            'Try a finger or face set up on this phone. Android picks the '
+            'sensor and keeps some face unlock to itself.',
         children: [
           if (status?.state == BiometricState.noneEnrolled) ...[
             Notice(

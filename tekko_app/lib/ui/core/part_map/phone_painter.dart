@@ -20,6 +20,10 @@ class PhonePainter extends CustomPainter {
 
   static const _outlineWidth = 1.75;
   static const _partWidth = 1.5;
+
+  /// The part that is next stands out by weight as well as colour.
+  static const _nextWidth = 2.5;
+  static const _nextTint = 0.16;
   static const _dash = 4.0;
   static const _dashGap = 3.0;
   static const _ringGap = 7.0;
@@ -27,6 +31,7 @@ class PhonePainter extends CustomPainter {
   /// Space left around a part, or around the whole phone, and the zoom a still
   /// drawing stays within.
   static const _focusMargin = 90.0;
+  static const _focusSideMargin = 24.0;
   static const _phoneMargin = 8.0;
   static const _minZoom = 0.3;
   static const _maxZoom = 2.4;
@@ -38,7 +43,7 @@ class PhonePainter extends CustomPainter {
   /// The part a still drawing points at.
   final HardwareTest? focus;
 
-  /// Fits the whole phone in, instead of zooming in on [focus].
+  /// Fits the whole phone in, without the names of the map.
   final bool wholePhone;
 
   /// The tappable map, with leaders to the names.
@@ -49,7 +54,7 @@ class PhonePainter extends CustomPainter {
     if (!_isMap) _frame(canvas, size);
     _paintFace(canvas);
     for (final spot in face.spots) {
-      if (spot.side == LabelSide.onPart && !_isMap) continue;
+      if (spot.side == LabelSide.onPart && focus != null) continue;
       _paintPart(canvas, spot);
       if (_isMap && spot.side != LabelSide.onPart) _paintLeader(canvas, spot);
     }
@@ -60,14 +65,24 @@ class PhonePainter extends CustomPainter {
   void _frame(Canvas canvas, Size size) {
     var bounds = PartSpot.body;
     var margin = _phoneMargin;
-    if (focus case final test? when !wholePhone) {
+    var sideMargin = _phoneMargin;
+    if (focus case final test?) {
       final spot = PartSpot.of(test);
-      bounds = spot.side == LabelSide.onPart ? PartSpot.screen : spot.bounds;
+      final part = spot.side == LabelSide.onPart
+          ? PartSpot.screen
+          : spot.bounds;
+      // Always the whole width, so the phone is never cut off at one side.
+      bounds = Rect.fromCenter(
+        center: Offset(PartSpot.body.center.dx, part.center.dy),
+        width: PartSpot.body.width,
+        height: part.height,
+      );
       margin = _focusMargin;
+      sideMargin = _focusSideMargin;
     }
     final zoom = math
         .min(
-          size.width / (bounds.width + margin),
+          size.width / (bounds.width + sideMargin),
           size.height / (bounds.height + margin),
         )
         .clamp(_minZoom, _maxZoom);
@@ -216,24 +231,27 @@ class PhonePainter extends CustomPainter {
   /// Small parts are filled, so they stay visible at their size.
   Color _solid(PartLook look) => switch (look) {
     PartLook.passed || PartLook.plain => colors.ink,
-    PartLook.extra || PartLook.skipped => colors.leader,
+    PartLook.extra || PartLook.skipped || PartLook.toDo => colors.leader,
     PartLook.failed ||
-    PartLook.toDo ||
+    PartLook.next ||
     PartLook.highlighted => look.color(colors),
   };
 
   Color _area(PartLook look) => switch (look) {
     PartLook.failed => colors.faultTint,
     PartLook.highlighted => colors.accent,
+    PartLook.next => colors.accent.withValues(alpha: _nextTint),
     _ => colors.surface,
   };
 
   /// Dashed while there is no verdict.
   void _outline(Canvas canvas, Path path, PartLook look) {
     // Parts this check does not ask for stay quiet.
-    final paint = _stroke(
-      look == PartLook.extra ? colors.outline : look.color(colors),
-    );
+    final paint = _stroke(switch (look) {
+      PartLook.extra => colors.outline,
+      PartLook.toDo => colors.leader,
+      _ => look.color(colors),
+    }, look == PartLook.next ? _nextWidth : _partWidth);
     if (look != PartLook.toDo && look != PartLook.skipped) {
       canvas.drawPath(path, paint);
       return;
@@ -248,7 +266,7 @@ class PhonePainter extends CustomPainter {
   void _paintLeader(Canvas canvas, PartSpot spot) {
     final look = lookOf(spot.test);
     final paint = _stroke(
-      look == PartLook.failed || look == PartLook.toDo
+      look == PartLook.failed || look == PartLook.next
           ? look.color(colors)
           : colors.leader,
       1,

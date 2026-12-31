@@ -69,7 +69,7 @@ Future<void> openTest(WidgetTester tester, HardwareTest test) async {
     await open(tester, 'Manual check');
   }
   final spot = PartSpot.of(test);
-  await open(tester, '${spot.face.label} ${spot.face.spots.length}');
+  await open(tester, spot.face.label);
   await open(tester, spot.name);
 }
 

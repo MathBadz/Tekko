@@ -29,8 +29,12 @@ List<Widget> resultSections(BuildContext context, DeviceCheck check) {
   String names(Iterable<HardwareTest> tests) =>
       tests.map((test) => test.label).join(', ');
 
+  final failed = withOutcome(TestOutcome.failed);
+  int inGroup(TestGroup group, List<TestResult> results) =>
+      results.where((result) => result.test.group == group).length;
+
   return [
-    for (final result in withOutcome(TestOutcome.failed))
+    for (final result in failed)
       Padding(
         padding: const EdgeInsets.only(top: Space.m),
         child: _FaultCard(result),
@@ -51,13 +55,26 @@ List<Widget> resultSections(BuildContext context, DeviceCheck check) {
                   for (final result in passed)
                     if (result.test.group == group) result,
                 ],
+                faults: inGroup(group, failed),
+                skipped: inGroup(group, skipped),
+                // Only what this check asks for is still to do.
+                left: planned.where((test) => test.group == group).length,
               ),
         ],
       ),
     ],
     if (planned.isNotEmpty) ...[
       const SectionTitle('Not tested'),
-      Text(names(planned), style: context.type.bodyLarge),
+      _Card(
+        children: [
+          for (final group in TestGroup.values)
+            if (planned.any((test) => test.group == group))
+              _Waiting(
+                group.label,
+                names(planned.where((test) => test.group == group)),
+              ),
+        ],
+      ),
     ],
     if (extra.isNotEmpty) ...[
       SectionTitle(
@@ -66,6 +83,30 @@ List<Widget> resultSections(BuildContext context, DeviceCheck check) {
       Text(names(extra), style: context.type.bodyMedium),
     ],
   ];
+}
+
+class _Waiting extends StatelessWidget {
+  const _Waiting(this.group, this.names);
+
+  final String group;
+  final String names;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(group, style: context.type.titleSmall),
+            Text(names, style: context.type.bodyMedium),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Card extends StatelessWidget {
@@ -86,7 +127,8 @@ class _Card extends StatelessWidget {
 class _FaultCard extends StatelessWidget {
   const _FaultCard(this.result);
 
-  static const _drawing = Size(72, 120);
+  static const _drawingHeight = 128.0;
+  static const _borderWidth = 1.5;
 
   final TestResult result;
 
@@ -94,66 +136,113 @@ class _FaultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final test = result.test;
     return MergeSemantics(
-      child: DecoratedBox(
+      child: Container(
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: Space.cardRadius,
-          border: Border.all(color: context.colors.fail, width: 1.5),
+          border: Border.all(color: context.colors.fail, width: _borderWidth),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox.fromSize(
-                size: _drawing,
-                child: PartCloseUp(
-                  test,
-                  look: PartLook.failed,
-                  wholePhone: true,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: _drawingHeight,
+              child: PartCloseUp(test, look: PartLook.failed),
+            ),
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(test.label, style: context.type.titleLarge),
+                      ),
+                      VerdictWord(
+                        outcome: result.outcome,
+                        text: result.outcome.label,
+                      ),
+                    ],
+                  ),
+                  Text(test.summary, style: context.type.bodyMedium),
+                  _Measurements(result),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(test.label, style: context.type.titleLarge),
-                    Text(test.summary, style: context.type.bodyMedium),
-                    const SizedBox(height: Space.s),
-                    VerdictWord(
-                      outcome: result.outcome,
-                      text: result.outcome.label,
-                    ),
-                    _Measurements(result),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// How many of a group passed; opens to each test and its readings.
+/// What became of a group's tests; opens to each passed one and its readings.
 class _PassedGroup extends StatelessWidget {
-  const _PassedGroup({required this.group, required this.results});
+  const _PassedGroup({
+    required this.group,
+    required this.results,
+    required this.faults,
+    required this.skipped,
+    required this.left,
+  });
+
+  static const _between = '  ·  ';
 
   final TestGroup group;
   final List<TestResult> results;
+  final int faults;
+  final int skipped;
+  final int left;
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
     shape: const Border(),
-    title: Text(group.label, style: context.type.titleMedium),
-    trailing: Text(
-      '${results.length} of ${HardwareTest.inGroup(group).length}',
-      style: context.figures.copyWith(color: context.colors.pass),
+    showTrailingIcon: false,
+    title: SizedBox(
+      width: double.infinity,
+      // The count drops under the name when both do not fit on one line.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Space.s,
+        children: [
+          Text(group.label, style: context.type.titleMedium),
+          _tally(context),
+        ],
+      ),
     ),
     children: [for (final result in results) _ResultRow(result)],
   );
+
+  Widget _tally(BuildContext context) {
+    final colors = context.colors;
+    final style = context.type.bodySmall;
+    if (results.length == HardwareTest.inGroup(group).length) {
+      return Text(
+        'All ${results.length} passed',
+        style: style?.copyWith(color: colors.pass),
+      );
+    }
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          TextSpan(text: '${results.length} passed'),
+          if (faults > 0)
+            TextSpan(
+              text: '$_between${DeviceCheck.faultCount(faults)}',
+              style: TextStyle(color: colors.fail),
+            ),
+          if (skipped > 0) TextSpan(text: '$_between$skipped skipped'),
+          if (left > 0) TextSpan(text: '$_between$left left'),
+        ],
+      ),
+    );
+  }
 }
 
 class _ResultRow extends StatelessWidget {

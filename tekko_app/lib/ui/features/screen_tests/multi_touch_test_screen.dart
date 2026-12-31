@@ -37,8 +37,8 @@ class _MultiTouchTestScreenState extends State<MultiTouchTestScreen> {
     canJudge: _most > 1,
     measurements: () => {'Most fingers at once': '$_most'},
     instructions:
-        'Put several fingers on the blue area and move them. Each one '
-        'should keep its own marker without jumping or vanishing.',
+        'Move several fingers on the blue area. Each should keep its '
+        'own marker without jumping or vanishing.',
     children: [
       // Claims the gesture so the page does not scroll underneath.
       GestureDetector(

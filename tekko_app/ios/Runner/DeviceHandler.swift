@@ -29,6 +29,9 @@ final class DeviceHandler {
       "filesDirectory": files.path,
       "cacheDirectory": caches.path,
     ]
+    if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+      info["appVersion"] = version
+    }
     if let total = capacity.volumeTotalCapacity {
       info["storageTotalBytes"] = Int64(total)
     }

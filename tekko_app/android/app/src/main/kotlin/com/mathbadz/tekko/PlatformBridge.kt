@@ -61,6 +61,7 @@ class PlatformBridge(
                 "device.vibrate" -> result.success(device.vibrate((call.arguments as Int).toLong()))
                 "device.share" -> result.success(device.share(call.arguments as String))
                 "device.openSettings" -> result.success(device.openSettings())
+                "device.openLink" -> result.success(device.openLink(call.arguments as String))
                 "permission.request" -> permissions.request(call.arguments as String, result)
                 "audio.play" -> result.success(
                     audio.play(

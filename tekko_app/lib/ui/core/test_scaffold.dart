@@ -59,6 +59,11 @@ class TestScaffold extends StatelessWidget {
     final model = viewModel;
     return Scaffold(
       appBar: AppBar(
+        // A counter, not a page title: small and in the middle.
+        centerTitle: true,
+        titleTextStyle: context.figures.copyWith(
+          color: context.colors.inkMuted,
+        ),
         title: step == null
             ? null
             : Text('Test ${step.number} of ${step.total}'),
@@ -102,40 +107,35 @@ class TestScaffold extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, Space.s, 20, Space.m),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Space.maxContentWidth - 40,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _finish(context, TestOutcome.failed),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: context.colors.fail,
-                      side: BorderSide(color: context.colors.fail, width: 1.5),
-                    ),
-                    icon: const Icon(Icons.close_rounded),
-                    label: const Text('Fail'),
-                  ),
+      bottomNavigationBar: BottomActions(
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _finish(context, TestOutcome.failed),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.colors.fail,
+                  side: BorderSide(color: context.colors.fail, width: 1.5),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: canJudge
-                        ? () => _finish(context, TestOutcome.passed)
-                        : null,
-                    icon: const Icon(Icons.check_rounded),
-                    label: const Text('Pass'),
-                  ),
-                ),
-              ],
+                icon: const Icon(Icons.close_rounded),
+                label: const Text('Fail'),
+              ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.colors.pass,
+                  foregroundColor: context.colors.surface,
+                ),
+                onPressed: canJudge
+                    ? () => _finish(context, TestOutcome.passed)
+                    : null,
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Pass'),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -91,7 +91,7 @@ class _Choice extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Space.s),
-            Icon(Icons.chevron_right_rounded, color: context.colors.accent),
+            Icon(Icons.chevron_right_rounded, color: context.colors.inkMuted),
           ],
         ),
       ),

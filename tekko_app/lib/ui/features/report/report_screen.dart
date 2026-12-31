@@ -35,8 +35,11 @@ class _ReportScreenState extends State<ReportScreen> {
 
   Future<void> _share(DeviceCheck check) async {
     final messenger = ScaffoldMessenger.of(context);
+    final scope = AppScope.of(context);
     try {
-      await AppScope.of(context).platform.shareText(buildReportText(check));
+      await scope.platform.shareText(
+        buildReportText(check, shopName: scope.settings.settings.shopName),
+      );
     } on HardwareUnavailable catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
@@ -104,17 +107,25 @@ class _ReportScreenState extends State<ReportScreen> {
                 ],
               ),
             ],
-            const SizedBox(height: Space.l),
-            FilledButton(
-              onPressed: check.isEmpty ? null : () => _share(check),
-              child: const Text('Share report'),
-            ),
-            if (widget.past == null && !check.isEmpty)
-              TextButton(
-                onPressed: _startNew,
-                child: const Text('Save and start a new check'),
-              ),
           ],
+        ),
+        bottomNavigationBar: BottomActions(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: check.isEmpty ? null : () => _share(check),
+                icon: const Icon(Icons.share_rounded, size: 18),
+                label: const Text('Share report'),
+              ),
+              if (widget.past == null && !check.isEmpty)
+                TextButton(
+                  onPressed: _startNew,
+                  child: const Text('Save and start a new check'),
+                ),
+            ],
+          ),
         ),
       );
     },

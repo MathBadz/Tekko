@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/diagnostics/diagnostics_config.dart';
 import '../../../domain/models/battery.dart';
 import '../../../domain/models/hardware_test.dart';
 import '../../core/app_scope.dart';
@@ -14,6 +13,7 @@ import '../../core/test_scaffold.dart';
 import '../../core/widgets.dart';
 import 'battery_report.dart';
 import 'battery_view_model.dart';
+import 'capacity_bar.dart';
 
 class BatteryTestScreen extends StatefulWidget {
   const BatteryTestScreen({super.key, this.guided});
@@ -77,6 +77,8 @@ class _BatteryTestScreenState extends State<BatteryTestScreen>
               'of its designed capacity, estimated',
               style: context.type.bodyMedium,
             ),
+            const SizedBox(height: 12),
+            CapacityBar(percent: health, isWorn: reading!.isWorn),
             const SizedBox(height: Space.m),
           ],
           ReadingPanel(children: _rows(reading)),
@@ -86,13 +88,6 @@ class _BatteryTestScreenState extends State<BatteryTestScreen>
               message:
                   'Android reports this battery as '
                   '"${reading.health!.label}", so it cannot pass.',
-            ),
-            const SizedBox(height: Space.m),
-          ] else if (reading != null && reading.isWorn) ...[
-            const Notice(
-              message:
-                  'Below ${DiagnosticsConfig.batteryWornPercent}%, the usual '
-                  'point to replace a battery.',
             ),
             const SizedBox(height: Space.m),
           ],

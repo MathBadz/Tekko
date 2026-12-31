@@ -49,8 +49,8 @@ class _FlashTestScreenState extends State<FlashTestScreen>
       canJudge: _model.wasOn,
       measurements: () => {if (_model.wasOn) 'Flash switched on': 'Yes'},
       instructions:
-          'Turn the flash on and look at the back of the phone. It should be '
-          'bright and even, without flickering.',
+          'Turn the flash on. It should be bright and even, with no '
+          'flicker.',
       children: [
         OutlinedButton.icon(
           onPressed: _model.toggle,

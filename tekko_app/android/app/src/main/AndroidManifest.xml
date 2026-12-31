@@ -39,7 +39,9 @@
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
 
+    <!-- Saved checks stay on the phone, as the privacy policy says. -->
     <application
+        android:allowBackup="false"
         android:label="Tekko"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

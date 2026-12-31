@@ -195,6 +195,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await agree(tester);
     await openTest(tester, HardwareTest.ram);
     await tester.ensureVisible(find.text('Start'));
     await tester.tap(find.text('Start'));
@@ -369,6 +370,8 @@ void main() {
       TekkoApp(platform: platform, latency: const FakeLatency()),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'agree screen');
+    await agree(tester);
     for (final label in ['Phone details', 'Live stats', 'Benchmark']) {
       await open(tester, label);
       expect(tester.takeException(), isNull, reason: label);

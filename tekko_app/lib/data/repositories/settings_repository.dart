@@ -2,6 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/legal/legal_document.dart';
 import '../../domain/models/app_settings.dart';
 import '../services/json_file.dart';
 
@@ -14,6 +15,9 @@ class SettingsRepository extends ChangeNotifier {
 
   AppSettings get settings => _settings;
 
+  /// Whether the terms as they are now have been agreed to.
+  bool get hasAgreed => _settings.acceptedTerms >= LegalConfig.version;
+
   Future<void> load() async {
     await _file.read((json) => _settings = AppSettings.fromJson(json));
     notifyListeners();
@@ -23,6 +27,9 @@ class SettingsRepository extends ChangeNotifier {
 
   void setShopName(String name) =>
       _update(_settings.copyWith(shopName: name.trim()));
+
+  void acceptTerms() =>
+      _update(_settings.copyWith(acceptedTerms: LegalConfig.version));
 
   void _update(AppSettings settings) {
     _settings = settings;

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/data/repositories/settings_repository.dart';
 import 'package:tekko_app/domain/app_links.dart';
+import 'package:tekko_app/domain/legal/legal_document.dart';
 import 'package:tekko_app/domain/models/app_settings.dart';
 
 void main() {
@@ -24,6 +25,25 @@ void main() {
     await second.load();
     expect(second.settings.theme, ThemeChoice.dark);
     expect(second.settings.shopName, 'Corner Repairs');
+  });
+
+  test('agreeing to the terms is remembered', () async {
+    final first = open();
+    expect(first.hasAgreed, isFalse);
+    first.acceptTerms();
+    await first.flush();
+    final second = open();
+    await second.load();
+    expect(second.hasAgreed, isTrue);
+  });
+
+  test('newer terms have to be agreed to again', () async {
+    File(
+      '${directory.path}/settings.json',
+    ).writeAsStringSync('{"acceptedTerms": ${LegalConfig.version - 1}}');
+    final settings = open();
+    await settings.load();
+    expect(settings.hasAgreed, isFalse);
   });
 
   test('an unreadable file is set aside and the defaults are used', () async {

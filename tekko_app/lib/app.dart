@@ -1,4 +1,5 @@
-// Root widget: loads device facts and saved data, then shows the home screen.
+// Root widget: loads device facts and saved data, then shows the home screen,
+// or the terms until they are agreed to.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'ui/core/app_scope.dart';
 import 'ui/core/tekko_theme.dart';
 import 'ui/core/widgets.dart';
 import 'ui/features/home/home_screen.dart';
+import 'ui/features/legal/consent_screen.dart';
 
 class TekkoApp extends StatefulWidget {
   const TekkoApp({
@@ -66,8 +68,10 @@ class _TekkoAppState extends State<TekkoApp> {
         compute: widget.compute,
         child: ListenableBuilder(
           listenable: settings,
-          builder: (context, _) =>
-              _app(const HomeScreen(), settings.settings.theme),
+          builder: (context, _) => _app(
+            settings.hasAgreed ? const HomeScreen() : const ConsentScreen(),
+            settings.settings.theme,
+          ),
         ),
       );
     },

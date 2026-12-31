@@ -30,7 +30,17 @@ FakePlatform useFakePhone() {
   return platform;
 }
 
-Future<void> startApp(WidgetTester tester, FakePlatform platform) async {
+/// Agrees to the terms, which a fresh install asks for first.
+Future<void> agree(WidgetTester tester) async {
+  await tester.tap(find.text('I agree'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> startApp(
+  WidgetTester tester,
+  FakePlatform platform, {
+  bool agreeToTerms = true,
+}) async {
   tester.view
     ..physicalSize = const Size(1080, 2400)
     ..devicePixelRatio = 2.75;
@@ -45,6 +55,7 @@ Future<void> startApp(WidgetTester tester, FakePlatform platform) async {
     ),
   );
   await tester.pumpAndSettle();
+  if (agreeToTerms) await agree(tester);
 }
 
 /// Taps something by its words, scrolling to it first.

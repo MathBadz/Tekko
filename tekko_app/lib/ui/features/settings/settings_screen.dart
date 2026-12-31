@@ -1,11 +1,17 @@
-// The choices about the app itself: theme, reports, saved checks, and help.
+// The choices about the app itself: theme, reports, saved checks, help, and
+// the legal texts.
 
 import 'package:flutter/material.dart';
 
+import '../../../domain/legal/privacy_policy.dart';
+import '../../../domain/legal/tekko_licence.dart';
+import '../../../domain/legal/terms_of_use.dart';
 import '../../../domain/models/app_settings.dart';
 import '../../core/app_scope.dart';
+import '../../core/choice_list.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
+import '../legal/legal_screen.dart';
 import 'settings_view_model.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -107,8 +113,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SectionTitle('Past checks'),
-            _Group([
-              _Choice(
+            ChoiceGroup([
+              ChoiceRow(
                 icon: Icons.delete_outline_rounded,
                 title: 'Delete past checks',
                 detail: saved == 0 ? 'None saved' : '$saved saved',
@@ -116,23 +122,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ]),
             const SectionTitle('Help'),
-            _Group([
-              _Choice(
+            ChoiceGroup([
+              ChoiceRow(
                 icon: Icons.mail_outline_rounded,
                 title: 'Send feedback',
                 detail: 'Opens your email app',
                 onTap: () => _run(_model.sendFeedback),
               ),
-              _Choice(
+              ChoiceRow(
                 icon: Icons.language_rounded,
                 title: 'Website',
                 detail: 'Get the latest version',
                 onTap: () => _run(_model.openWebsite),
               ),
-              _Choice(
+            ]),
+            const SectionTitle('Legal'),
+            ChoiceGroup([
+              ChoiceRow(
+                icon: Icons.shield_outlined,
+                title: privacyPolicy.title,
+                detail: 'What Tekko reads and keeps',
+                onTap: () => LegalScreen.open(context, privacyPolicy),
+              ),
+              ChoiceRow(
+                icon: Icons.handshake_outlined,
+                title: termsOfUse.title,
+                detail: 'What you agreed to',
+                onTap: () => LegalScreen.open(context, termsOfUse),
+              ),
+              ChoiceRow(
+                icon: Icons.copyright_rounded,
+                title: tekkoLicence.title,
+                detail: 'What may be done with the app',
+                onTap: () => LegalScreen.open(context, tekkoLicence),
+              ),
+              ChoiceRow(
                 icon: Icons.description_outlined,
-                title: 'Licences',
-                detail: 'Open-source software and fonts',
+                title: 'Open-source licences',
+                detail: 'Software and fonts Tekko uses',
                 onTap: _showLicences,
               ),
             ]),
@@ -146,51 +173,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       },
     ),
-  );
-}
-
-/// Related rows on one card.
-class _Group extends StatelessWidget {
-  const _Group(this.children);
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: context.colors.surface,
-    borderRadius: Space.cardRadius,
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      children: [
-        for (final (index, child) in children.indexed) ...[
-          if (index > 0) const Divider(),
-          child,
-        ],
-      ],
-    ),
-  );
-}
-
-/// One thing that can be done, greyed out when there is nothing to do it to.
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String detail;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    enabled: onTap != null,
-    onTap: onTap,
-    leading: Icon(icon),
-    title: Text(title, style: context.type.titleSmall),
-    subtitle: Text(detail, style: context.type.bodySmall),
   );
 }

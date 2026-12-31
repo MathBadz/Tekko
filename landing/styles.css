@@ -145,6 +145,13 @@ figcaption { margin-top: 1rem; font-weight: 700; }
 .download .button:hover { background: var(--blue-bright-hover); }
 .download .links { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 3rem; }
 
+/* Privacy policy and terms: a single readable column, starting below the navigation. */
+.legal { max-width: 44rem; padding-block: calc(var(--nav-height) + 1.5rem) 6rem; }
+.legal h1 { font-size: clamp(2.25rem, 4vw, 3rem); }
+.legal h2 { margin-top: 2.5rem; font-size: 1.5rem; }
+.legal p { margin-top: .75rem; }
+.legal .updated { color: var(--ink-soft); font-size: .9375rem; }
+
 @media (max-width: 52rem) {
   :root { --nav-height: 4rem; }
 

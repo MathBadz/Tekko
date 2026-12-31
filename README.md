@@ -20,3 +20,8 @@ How benchmark scores are made: [benchmark methodology](tekko_app/docs/BENCHMARK_
 - The iOS code has not been compiled.
 - The camera, flash, button, charging port, sensor, unlock, SIM, GPS and NFC tests are Android only so far.
 - Benchmark reference values are provisional.
+
+## License and privacy
+
+All rights reserved: see [LICENSE](LICENSE). The app's [privacy policy](landing/privacy.html) and [terms of use](landing/terms.html) are also readable inside it, under Settings.
+

@@ -80,12 +80,18 @@ class DeviceCheck {
   static String faultCount(int count) =>
       count == 1 ? '1 fault' : '$count faults';
 
+  /// Planned tests still without a pass or a fail, skipped ones included.
+  int get untested => remaining + count(TestOutcome.skipped);
+
+  /// Everything asked for has been tested and has passed.
+  bool get isClear =>
+      results.isNotEmpty && untested == 0 && count(TestOutcome.failed) == 0;
+
   /// One plain sentence that sums up the hardware tests.
   String get headline {
     final failed = count(TestOutcome.failed);
     if (results.isEmpty) return 'No tests run yet';
     if (failed > 0) return '${faultCount(failed)} found';
-    final untested = remaining + count(TestOutcome.skipped);
     if (untested > 0) return 'No faults so far, $untested not tested';
     return mode == CheckMode.basic
         ? 'All basic tests passed'

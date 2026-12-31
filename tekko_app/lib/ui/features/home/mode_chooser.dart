@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/check_mode.dart';
-import '../../core/part_map/part_close_up.dart';
+import '../../core/tekko_mascot.dart';
 import '../../core/tekko_theme.dart';
 
 class ModeChooser extends StatelessWidget {
@@ -14,7 +14,7 @@ class ModeChooser extends StatelessWidget {
     this.current,
   });
 
-  static const _drawingHeight = 200.0;
+  static const _mascotHeight = 188.0;
 
   final void Function(CheckMode mode) onChoose;
 
@@ -34,7 +34,7 @@ class ModeChooser extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SizedBox(height: _drawingHeight, child: PhoneOutline()),
+      const TekkoMascot(height: _mascotHeight),
       const SizedBox(height: Space.m),
       Semantics(
         header: true,

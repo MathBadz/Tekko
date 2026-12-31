@@ -1,4 +1,4 @@
-// A still drawing that points at one part, or shows the phone on its own.
+// A still drawing that points at one part.
 
 import 'package:flutter/material.dart';
 
@@ -23,24 +23,6 @@ class PartCloseUp extends StatelessWidget {
         colors: context.colors,
         lookOf: (other) => other == test ? look : PartLook.plain,
         focus: test,
-      ),
-    ),
-  );
-}
-
-/// The front of the phone and its parts, with nothing marked.
-class PhoneOutline extends StatelessWidget {
-  const PhoneOutline({super.key});
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: PhonePainter(
-        face: PhoneFace.front,
-        colors: context.colors,
-        lookOf: (_) => PartLook.plain,
-        wholePhone: true,
       ),
     ),
   );

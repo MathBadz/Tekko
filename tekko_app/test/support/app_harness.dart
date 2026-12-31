@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekko_app/app.dart';
+import 'package:tekko_app/domain/models/check_mode.dart';
 import 'package:tekko_app/domain/models/hardware_test.dart';
+import 'package:tekko_app/domain/models/test_result.dart';
+import 'package:tekko_app/ui/core/app_scope.dart';
 import 'package:tekko_app/ui/core/part_map/part_layout.dart';
+import 'package:tekko_app/ui/features/home/home_screen.dart';
 
 import 'fake_checks.dart';
 import 'fake_platform.dart';
@@ -96,3 +100,19 @@ bool canPass(WidgetTester tester) =>
         )
         .onPressed !=
     null;
+
+/// Starts the app with a check already under way.
+Future<void> startWith(
+  WidgetTester tester,
+  FakePlatform platform,
+  CheckMode mode,
+  Map<HardwareTest, TestOutcome> outcomes,
+) async {
+  await startApp(tester, platform);
+  final checks = AppScope.of(tester.element(find.byType(HomeScreen))).checks
+    ..setMode(mode);
+  for (final MapEntry(key: test, value: outcome) in outcomes.entries) {
+    checks.record(test, outcome);
+  }
+  await tester.pumpAndSettle();
+}

@@ -101,6 +101,21 @@ void main() {
     );
   });
 
+  test('only a finished check without faults is clear', () {
+    final passed = {for (final t in HardwareTest.values) t: TestOutcome.passed};
+    expect(_check({}).isClear, isFalse);
+    expect(_check(passed).isClear, isTrue);
+    expect(_check({HardwareTest.touch: TestOutcome.passed}).isClear, isFalse);
+    expect(
+      _check({...passed, HardwareTest.wifi: TestOutcome.skipped}).isClear,
+      isFalse,
+    );
+    expect(
+      _check({...passed, HardwareTest.wifi: TestOutcome.failed}).isClear,
+      isFalse,
+    );
+  });
+
   test('a basic check only waits for its own tests', () {
     final check = _check({
       for (final t in CheckMode.basic.tests) t: TestOutcome.passed,

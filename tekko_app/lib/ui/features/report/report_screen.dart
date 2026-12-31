@@ -6,6 +6,7 @@ import '../../../data/services/platform_service.dart';
 import '../../../domain/models/device_check.dart';
 import '../../../domain/report_text.dart';
 import '../../core/app_scope.dart';
+import '../../core/tekko_mascot.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import '../benchmark/benchmark_screen.dart';
@@ -22,6 +23,8 @@ class ReportScreen extends StatefulWidget {
 }
 
 class _ReportScreenState extends State<ReportScreen> {
+  static const _mascotHeight = 120.0;
+
   late final _checks = AppScope.of(context).checks;
   late final _reference = TextEditingController(
     text: _checks.current.jobReference,
@@ -61,9 +64,20 @@ class _ReportScreenState extends State<ReportScreen> {
         appBar: AppBar(),
         body: PageBody(
           children: [
-            Semantics(
-              header: true,
-              child: Text(check.headline, style: context.type.headlineMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      check.headline,
+                      style: context.type.headlineMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Space.m),
+                TekkoMascot(mood: MascotMood.of(check), height: _mascotHeight),
+              ],
             ),
             const SizedBox(height: Space.s),
             Text(

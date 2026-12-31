@@ -15,7 +15,6 @@ class PhonePainter extends CustomPainter {
     required this.colors,
     required this.lookOf,
     this.focus,
-    this.wholePhone = false,
   });
 
   static const _outlineWidth = 1.75;
@@ -43,11 +42,8 @@ class PhonePainter extends CustomPainter {
   /// The part a still drawing points at.
   final HardwareTest? focus;
 
-  /// Fits the whole phone in, without the names of the map.
-  final bool wholePhone;
-
   /// The tappable map, with leaders to the names.
-  bool get _isMap => focus == null && !wholePhone;
+  bool get _isMap => focus == null;
 
   @override
   void paint(Canvas canvas, Size size) {

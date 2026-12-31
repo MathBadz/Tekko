@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../domain/legal/privacy_policy.dart';
 import '../../../domain/legal/terms_of_use.dart';
 import '../../core/app_scope.dart';
-import '../../core/brand_mark.dart';
 import '../../core/choice_list.dart';
+import '../../core/tekko_mascot.dart';
 import '../../core/tekko_theme.dart';
 import '../../core/widgets.dart';
 import 'legal_screen.dart';
@@ -14,13 +14,15 @@ import 'legal_screen.dart';
 class ConsentScreen extends StatelessWidget {
   const ConsentScreen({super.key});
 
+  static const _mascotHeight = 172.0;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: PageBody(
         children: [
-          const SizedBox(height: Space.xl),
-          const Align(alignment: Alignment.centerLeft, child: BrandMark()),
+          const SizedBox(height: Space.l),
+          const TekkoMascot(height: _mascotHeight),
           const SizedBox(height: Space.m),
           Semantics(
             header: true,
